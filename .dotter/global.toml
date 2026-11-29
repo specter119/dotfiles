@@ -393,6 +393,9 @@ depends = ['x11-lowdpi']
 [abaqus.files]
 abaqus = '~/.local'
 
+[ansys.files]
+ansys = '~/.config'
+
 [steam.files]
 steam = '~/.config'
 
@@ -506,5 +509,5 @@ depends = ['steam']
 [media]
 depends = ['yt-dlp', 'cliamp']
 
-[fem]
-depends = ['abaqus']
+[cae]
+depends = ['abaqus', 'ansys']

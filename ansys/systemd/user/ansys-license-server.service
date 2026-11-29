@@ -1,0 +1,34 @@
+[Unit]
+Description=Ansys License Server (lmgrd + ansyslmd, FlexNet TCP 1055)
+Documentation=file:%h/.local/opt/ansys_inc/shared_files/licensing/lic_admin/docu/licensing.pdf
+After=network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/opt/ansys_inc/shared_files/licensing
+
+# Rotate license.log, as start_ansyslmd does. %% is a literal % for systemd.
+ExecStartPre=/bin/sh -c 'd=%h/.local/opt/ansys_inc/shared_files/licensing; if [ -f "$d/license.log" ]; then mv "$d/license.log" "$d/logs_backup/license.$(date +%%Y-%%m-%%d_%%H-%%M-%%S).log"; fi'
+
+# -z: stay in the foreground so systemd supervises lmgrd itself.
+# -l +: append to the log the License Management Center reads.
+ExecStart=%h/.local/opt/ansys_inc/shared_files/licensing/linx64/lmgrd \
+    -z \
+    -c %h/.local/opt/ansys_inc/shared_files/licensing/license_files \
+    -l +%h/.local/opt/ansys_inc/shared_files/licensing/license.log
+
+# lmgrd exits 15 on SIGTERM rather than 0; without this, stop marks the unit failed.
+KillMode=mixed
+KillSignal=SIGTERM
+SuccessExitStatus=15
+TimeoutStopSec=30
+
+Restart=on-failure
+RestartSec=10
+
+LimitNOFILE=10240
+
+[Install]
+WantedBy=default.target
