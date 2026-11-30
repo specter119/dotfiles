@@ -73,14 +73,19 @@ set stays out of the unconditional path. Prefer **conditional deploy** over
    source directory and gate its mapping in the owning package:
 
    ```toml
-   'wsl-guest-enterprise' = { target = '~/.config', if = 'dotter.packages.enterprise-artifact' }
+   'wsl-guest/enterprise' = { target = '~/.config', if = 'dotter.packages.enterprise-artifact' }
    ```
 
-   Name the directory `<package>-<condition>`; it is a source directory, not a
-   Dotter package. Use it whenever the target tool reads a drop-in or include
-   location (`environment.d/`, `<unit>.d/`, `config.d/`, `*.d/`), so the base
-   file carries no condition. Directory mappings into the same target coexist
-   because Dotter links per file.
+   Name the directory `<package>/<condition>`; it is a source directory inside
+   the package, not a Dotter package. Use it whenever the target tool reads a
+   drop-in or include location (`environment.d/`, `<unit>.d/`, `config.d/`,
+   `*.d/`), so the base file carries no condition. This is the shape in
+   `[condarc.files]`: `condarc` maps the package to `~/.config/conda`, and
+   `condarc/enterprise` maps the same source subtree to
+   `~/.config/conda/condarc.d`. Nested mappings into one target coexist because
+   Dotter links per file, and the inner source subtree is excluded from the
+   outer mapping, so `10-enterprise-ssl.yml` does not also land under
+   `~/.config/conda/enterprise`.
 
 2. **Conditional context** (fallback): an `#if` inside the template. Use it only
    when the target is one file with no drop-in or include mechanism (for example
@@ -106,8 +111,8 @@ trust settings are separate and must be gated:
   setting meaningful (`enterprise_proxy.url`, `raft.server_url`).
 - A machine outside the enterprise group deploys none of them unless such a
   variable is set.
-- Prefer a conditional source directory (`wsl-guest-enterprise/`,
-  `condarc-enterprise/`) over an `#if` in the base file. See
+- Prefer a conditional source directory (`wsl-guest/enterprise/`,
+  `condarc/enterprise/`) over an `#if` in the base file. See
   `#conditional-configuration`.
 
 `enterprise-artifact.npm_registry` excludes the URL scheme. Do not turn

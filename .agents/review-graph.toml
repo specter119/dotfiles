@@ -172,7 +172,7 @@ owner_documents = [
 ]
 skill = ".agents/skills/dotfiles-enterprise-boundary-review/SKILL.md"
 contends = ["isolation-vs-sharing"]
-paths = ["enterprise-artifact/**", "wsl-guest-enterprise/**", "condarc-enterprise/**"]
+paths = ["enterprise-artifact/**", "wsl-guest/enterprise/**", "condarc/enterprise/**"]
 keywords = ["enterprise", "CA", "TLS", "registry", "proxy", "netrc"]
 
 [[surface]]
@@ -348,7 +348,7 @@ status = "implemented"
 [[decision]]
 id = "D3-conditional-deploy"
 kind = "joint"
-summary = "Put conditional config in a <package>-<condition> source directory and gate its mapping; use #if only when the target has no drop-in."
+summary = "Put conditional config in a <package>/<condition> source directory nested inside the package and gate its mapping; use #if only when the target has no drop-in."
 owner_document = "docs/maintenance/config.md#conditional-configuration"
 reopen_when = "a target tool stops reading the drop-in or include location"
 axes = ["isolation-vs-sharing"]
@@ -400,12 +400,12 @@ status = "implemented"
 [[decision]]
 id = "D7-package-readme"
 kind = "sacrifice"
-summary = "Allow a package README only for an own-target or non-deployed package; document a shared-target package in the root AGENTS.md."
+summary = "Allow a package README when the README itself does not land in a shared target; a package-root mapping into a shared target documents in the root AGENTS.md."
 owner_document = "AGENTS.md#documentation-ownership"
-reopen_when = "a shared-target package gains its own target mapping or stops being deployed"
+reopen_when = "a package-root mapping into a shared target gains a way to exclude its own README"
 surfaces = ["doc-ownership-review"]
 sacrificed = "U-doc-locality"
-given_up = "a README next to the config for a package that maps into a shared target"
+given_up = "a README next to the mappings for a package whose root maps into a shared target"
 decided_by = "user"
 status = "implemented"
 
@@ -439,5 +439,5 @@ forge_when = "a deploy path can prove it never overwrites a live change"
 id = "U-doc-locality"
 stake = "doc locality"
 where = "AGENTS.md#documentation-ownership"
-why = "no stance: a shared target must not receive a package README; the cost is paid by the maintainer who must edit the root doc"
-forge_when = "a shared-target package gains its own target mapping"
+why = "no stance: a README must not land in a shared target directory; the cost is paid by the maintainer who must edit the root doc"
+forge_when = "a package-root mapping into a shared target can exclude its own README"

@@ -52,13 +52,20 @@ every surface check passes.
 ## Documentation ownership
 
 One fact, one owner. `README.md` is user-facing; `AGENTS.md` and
-`docs/maintenance/` are implementation contracts; a package `README.md` only
-when the package maps its own target directory or is not deployed. Do not
-duplicate a rule into a second document; link it.
+`docs/maintenance/` are implementation contracts. Do not duplicate a rule into
+a second document; link it.
 
-A package README is allowed only when its layout is not self-evident and it
-does not land in a shared target. A package-root mapping into a shared target
-(for example `sway = '~/.config'`) is documented here instead.
+A package README is allowed when its layout is not self-evident and it does
+not land in a shared target. Shared means a target directory other packages or
+tools also write; the test is where the README file itself lands, not which
+directories the package's other mappings point at.
+
+- Every mapping names a subdirectory (`wsl-guest/config`, `llama.cpp/share`),
+  so the package root is unmapped and `README.md` never deploys.
+- A package-root mapping into a directory the package alone owns
+  (`git = '~/.config/git'`) deploys the README next to the config it explains.
+- A package-root mapping into a shared target (`sway = '~/.config'`) would put
+  the README at `~/.config/README.md`; that package is documented here instead.
 
 ## Review topology
 

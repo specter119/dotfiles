@@ -40,7 +40,7 @@ The canonical topology is the review graph. Edit the graph, then regenerate.
 | --- | --- | --- | --- |
 | `U-template-readability` | template readability | docs/maintenance/live-state.md#match-the-tools-serialization | no stance: every serializer conflict has been decided for fidelity; the cost is recorded as a sacrifice, not argued as a competing objective |
 | `U-unattended-deploy` | unattended deploy | docs/maintenance/deploy.md#deploy-workflow | no stance: safety gates always win; a conflict is surfaced to the user instead of auto-resolved |
-| `U-doc-locality` | doc locality | AGENTS.md#documentation-ownership | no stance: a shared target must not receive a package README; the cost is paid by the maintainer who must edit the root doc |
+| `U-doc-locality` | doc locality | AGENTS.md#documentation-ownership | no stance: a README must not land in a shared target directory; the cost is paid by the maintainer who must edit the root doc |
 
 ## Decisions
 
@@ -48,9 +48,9 @@ The canonical topology is the review graph. Edit the graph, then regenerate.
 | --- | --- | --- | --- | --- | --- |
 | `D1-reverse-sync` | sacrifice | Reverse-sync tool-written values into local.toml instead of forcing the template over them. | implemented | docs/maintenance/live-state.md#when-to-reverse-sync | a tool stops rewriting its config, or a new agent config has no stable serializer |
 | `D2-serializer-fidelity` | sacrifice | Render the tool's bytes: key order, indentation, omitempty, sorted maps; reverse-sync the values. | implemented | docs/maintenance/live-state.md#match-the-tools-serialization | a tool exposes a stable writer or formatter that makes both fidelity and readability achievable |
-| `D3-conditional-deploy` | joint | Put conditional config in a <package>-<condition> source directory and gate its mapping; use #if only when the target has no drop-in. |  | docs/maintenance/config.md#conditional-configuration | a target tool stops reading the drop-in or include location |
+| `D3-conditional-deploy` | joint | Put conditional config in a <package>/<condition> source directory nested inside the package and gate its mapping; use #if only when the target has no drop-in. |  | docs/maintenance/config.md#conditional-configuration | a target tool stops reading the drop-in or include location |
 | `D4-depends-restriction` | sacrifice | Restrict depends to grouping or functional coupling; test package selection with dotter.packages.<name>. | implemented | docs/maintenance/config.md#package-composition | a variable-only coupling becomes necessary and the dependent has no working form without it |
 | `D5-enterprise-gating` | sacrifice | Gate every non-default CA, TLS relaxation, and enterprise credential behind enterprise-artifact or the variable that makes it meaningful. | implemented | docs/maintenance/config.md#enterprise-boundary | an enterprise trust setting becomes safe to ship unconditionally |
 | `D6-one-mapping-per-root` | sacrifice | Give each target root one mapping; do not split a shared prefix into exact-file mappings. | implemented | docs/maintenance/config.md#files-mapping | a target root needs a different type or if condition that one mapping cannot express |
-| `D7-package-readme` | sacrifice | Allow a package README only for an own-target or non-deployed package; document a shared-target package in the root AGENTS.md. | implemented | AGENTS.md#documentation-ownership | a shared-target package gains its own target mapping or stops being deployed |
+| `D7-package-readme` | sacrifice | Allow a package README when the README itself does not land in a shared target; a package-root mapping into a shared target documents in the root AGENTS.md. | implemented | AGENTS.md#documentation-ownership | a package-root mapping into a shared target gains a way to exclude its own README |
 | `D8-new-tool-serializer` | open | A new agent tool rewrites its config without a stable serializer. |  | docs/maintenance/live-state.md#match-the-tools-serialization | the tool's writer is observed twice with the same bytes |

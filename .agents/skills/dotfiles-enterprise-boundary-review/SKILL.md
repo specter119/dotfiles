@@ -21,9 +21,9 @@ this dotfiles tree.
   such a variable is set.
 - `enterprise-artifact` is the single source of enterprise credentials and
   registry endpoints; no second copy exists.
-- Enterprise-only files live in a conditional source directory
-  (`wsl-guest-enterprise/`, `condarc-enterprise/`) rather than an unconditional
-  base file.
+- Enterprise-only files live in a conditional source directory nested inside
+  the owning package (`wsl-guest/enterprise/`, `condarc/enterprise/`) rather than
+  an unconditional base file.
 
 ## Required evidence
 

@@ -108,8 +108,9 @@ Keep these user-maintained, not reverse-synced: `agent.magpie_apikey`,
 `aria2.rpc_secret`, `container.enterprise_mirrors`, `fcitx5.theme`,
 `codex.model_provider`.
 
-Package-local variable contracts may live in the package README when the package
-has its own layout. The rclone Dropbox credentials are an example:
+Package-local variable contracts may live in the package README when the README
+is not deployed (subdirectory-only mappings). The rclone Dropbox credentials are
+an example:
 [`rclone/README.md#variables`](../rclone/README.md#variables).
 
 `codex.local_mcp_servers` is user-maintained and not reverse-synced. Each entry

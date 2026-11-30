@@ -23,15 +23,18 @@ includes, and conditional source directories.
   not declare `depends`.
 - Each target root has one mapping. A shared prefix is not split into
   exact-file mappings.
-- A conditional part lives in a `<package>-<condition>` source directory and is
-  gated by `if`. `#if` is used only when the target has no drop-in or include
-  location, or the conditional value is interleaved with unconditional keys.
-  A whole-leaf `#if` in a diff is evidence for this check; whether the target
-  can split its config decides, not the file extension.
+- A conditional part lives in a `<package>/<condition>` source directory nested
+  inside the package and is gated by `if`. `#if` is used only when the target has
+  no drop-in or include location, or the conditional value is interleaved with
+  unconditional keys. A whole-leaf `#if` in a diff is evidence for this check;
+  whether the target can split its config decides, not the file extension.
 - `enterprise-artifact` is not a hard dependency. Consumers test
   `dotter.packages.enterprise-artifact` and stay valid without it.
-- A package README follows the own-target or non-deployed rule; a shared-target
-  package is documented in the root `AGENTS.md`.
+- A package README follows the landing rule: a subdirectory-only mapping keeps
+  the package root unmapped so the README never deploys, and a package-root
+  mapping into a directory the package alone owns deploys it beside its config.
+  A package-root mapping into a shared target puts the README in that shared
+  directory, so that package documents in the root `AGENTS.md` instead.
 
 ## Required evidence
 

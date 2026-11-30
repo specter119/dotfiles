@@ -17,10 +17,13 @@ description: >-
   document.
 - `README.md` carries purpose, user-facing patterns, and links; implementation
   contracts live in `AGENTS.md` or `docs/maintenance/`.
-- A package README exists only when its layout is not self-evident and it does
-  not land in a shared target.
-- An own-target or non-deployed package may carry a README; a package-root
-  mapping into a shared target is documented in `AGENTS.md` instead.
+- A package README exists only when its layout is not self-evident and the
+  README itself does not land in a shared target. Subdirectory-only mappings
+  leave the package root unmapped, so the README never deploys; a package-root
+  mapping into a directory the package alone owns is also fine.
+- A package-root mapping into a target other packages or tools share
+  (`sway = '~/.config'` → `~/.config/README.md`) is documented in
+  `AGENTS.md` instead.
 - No stale link points to a deleted skill, section, or owner document.
 
 ## Required evidence
