@@ -60,5 +60,8 @@
   },
   "subagentAutonomyLevel": "inherit",
   "compactionTokenLimitPerModel": {},
-  "dismissedNewModels": ["gpt-6.2-astra", "gpt-6.2-sol"]
+  "dismissedNewModels": [
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+  ]
 }
