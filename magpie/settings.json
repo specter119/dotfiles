@@ -27,7 +27,10 @@
   "trayUsageEvery": 3,
   "plainNames": true,
   "guideHidden": true,
-  "textSize": 110{{#if magpie.model_wires}},
+  "textSize": 110{{#if magpie.model_compacts}},
+  "modelCompacts": { {{~#each magpie.model_compacts}}
+    "{{@key}}": {{this}}{{#unless @last}},{{/unless}}{{/each}}
+  }{{/if}}{{#if magpie.model_wires}},
   "modelWires": { {{~#each magpie.model_wires}}
     "{{@key}}": "{{this}}"{{#unless @last}},{{/unless}}{{/each}}
   }{{/if}}
