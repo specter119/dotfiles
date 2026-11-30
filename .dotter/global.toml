@@ -13,7 +13,7 @@ depends = [
 'wsl-guest/config' = '~/.config'
 'wsl-guest/bin' = '~/.local/bin'
 'wsl-guest/share' = '~/.local/share'
-'wsl-guest-enterprise' = { target = '~/.config', type = 'symbolic', if = 'dotter.packages.enterprise-artifact' }
+'wsl-guest/enterprise' = { target = '~/.config', type = 'symbolic', if = 'dotter.packages.enterprise-artifact' }
 
 [wsl-ssh-agent.files]
 'wsl-ssh-agent' = '~/.config'
@@ -46,8 +46,8 @@ nm-applet = '~/.config'
 udiskie = '~/.config'
 
 [x11-lowdpi.files]
-x11-lowdpi = '~/.local'
-'x11-lowdpi/weston-x11-lowdpi.ini' = '~/.config/weston/x11-lowdpi.ini'
+'x11-lowdpi/config' = '~/.config'
+'x11-lowdpi/bin' = '~/.local/bin'
 
 [sway.files]
 sway = '~/.config'
@@ -129,7 +129,7 @@ pip = '~/.config/pip'
 
 [condarc.files]
 condarc = '~/.config/conda'
-'condarc-enterprise' = { target = '~/.config/conda', type = 'symbolic', if = 'dotter.packages.enterprise-artifact' }
+'condarc/enterprise' = { target = '~/.config/conda/condarc.d', type = 'template', if = 'dotter.packages.enterprise-artifact' }
 
 [mamba]
 depends = ['condarc']
