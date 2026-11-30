@@ -33,6 +33,7 @@ packages:
   - repo: https://github.com/tw93/Kami
   ## slide
   - repo: https://github.com/nyblnet/bento
+  - repo: https://github.com/op7418/guizang-ppt-skill
   {{#each skm.local_packages}}
   - repo: "{{repo}}"
     {{#if skills}}
