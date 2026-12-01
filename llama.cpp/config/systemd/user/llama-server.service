@@ -15,17 +15,20 @@ ExecStartPre=%h/.local/share/llama-server/model-sync.sh ensure
 # libcudart/libcublas from its own directory via $ORIGIN, and libcuda.so.1 comes
 # from the WSL driver mount. Single GPU: no --split-mode / --tensor-split.
 #
-# No --model-draft: DSpark measured *slower* than no speculation on this card
-# (71.6 vs 91.7 t/s median, 8 cold prompts, A/B/A). ngram-mod is used instead —
-# it ties at cold start and is 13% faster at depth, and costs no VRAM because it
-# has no weights. See README "Measured on this card".
+# --model-draft (DSpark, depth 2): on b12858 at 640K it decodes 124 vs 100 t/s
+# for ngram-mod (A/B/A, 8 cold prompts) for +3.3 GB. On b12649 it was slower
+# (71.6 vs 91.7 t/s), which is why older notes prefer ngram-mod.
+# See README "640K + DSpark on b12858".
 #
 # --cache-type-k/v q4_0: at 256K on b12649 it peaked 2.2 GB below q8_0 (27 926 vs
 # 30 104 MiB) with prefill and decode inside noise, and a 200K-token needle
 # test still scored 5/5. Keep K and V the same type: this prebuilt has no
 # FlashAttention kernel for mixed q8_0/q4_0 and converts both to f16.
-# The freed VRAM is kept as headroom, not spent on context; see README
-# "KV q4_0 and the 384K attempt" for why.
+#
+# --ctx-size 655360 with --kv-unified: two sessions that a router compacts at
+# ~272K, plus the compaction request itself, fit one shared pool. Peak 29.6 GB
+# with DSpark, ~3 GB below the card. Do not drop --kv-unified: without it this
+# build reserves a 48.8 GB compute buffer at 640K and fails to start.
 #
 # --reasoning-effort low: the model's chat template defaults to "Thinking effort
 # level: 0.9" when a client sends no reasoning_effort. On a personal-agent style
@@ -39,7 +42,7 @@ ExecStart=%h/.local/opt/llama.cpp/current/llama-server \
     --host 0.0.0.0 \
     --port 8080 \
     --n-gpu-layers all \
-    --ctx-size 262144 \
+    --ctx-size 655360 \
     --parallel 2 \
     --kv-unified \
     --flash-attn on \
@@ -47,9 +50,10 @@ ExecStart=%h/.local/opt/llama.cpp/current/llama-server \
     --cache-type-v q4_0 \
     --batch-size 2048 \
     --ubatch-size 1024 \
-    --spec-type ngram-mod \
-    --spec-ngram-mod-n-min 8 \
-    --spec-ngram-mod-n-max 16 \
+    --model-draft %h/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/dspark-Inkling-2-Mini-Q8_0.gguf \
+    --spec-type draft-dspark \
+    --spec-draft-n-max 2 \
+    --n-gpu-layers-draft 99 \
     --cache-ram 16384 \
     --ctx-checkpoints 16 \
     --metrics \
@@ -63,7 +67,8 @@ ExecStart=%h/.local/opt/llama.cpp/current/llama-server \
 Restart=on-failure
 RestartSec=10
 # generous: first start may download the 17.6 GB model and a ~440 MB prebuilt,
-# and a cold load of 17.6 GB of weights plus a 256K KV pool is not fast either
+# and a cold load of 17.6 GB of weights, the drafter and a 640K KV pool is not
+# fast either
 TimeoutStartSec=1800
 Environment=HF_ENDPOINT=https://hf-mirror.com
 

@@ -25,7 +25,7 @@ Three consequences follow, and every flag below traces to one of them:
    `Thinking effort level: <num>` system message and defaults to **0.9** when
    the client sends no `reasoning_effort`. That default is expensive (see
    [Reasoning effort](#reasoning-effort)), so the server sets a lower default.
-3. **Native context is 1M, the card supports 256K here.** KV size, not model
+3. **Native context is 1M, the card supports 640K here.** KV size, not model
    capability, decides `--ctx-size`.
 
 ## Hardware
@@ -142,7 +142,7 @@ loaded, `--parallel 2`, cold distinct prompts, 2–3 cold loads each):
   ctx × ubatch (`common_memory_breakdown_print`): 7 970 MiB at 256K/ubatch 1024;
   at 384K, 8 207 (ubatch 512), 10 028 (832), 11 810 (1024), 20 177 (2048).
   More context has to be paid for in ubatch.
-- **Why the unit stays at 256K.** 384K/ubatch 512 fits at 29.4 GB, but costs
+- **Why the unit stayed at 256K on b12649.** 384K/ubatch 512 fits at 29.4 GB, but costs
   ~4 % prefill and leaves only the ~2.2 GB that Windows and other processes
   hold outside llama-server as margin; one of its cold loads landed at
   32 192 MiB and prefilled at 1 545 tok/s. The 2.2 GB q4_0 frees is kept as
@@ -170,10 +170,59 @@ A cold 200K-token prompt drops from 137.5 s to 79.7 s to first token. Quality
 checks on the new build: 6/6 fixed QA, 5/5 needle recall at 200K. The release
 notes credit the chunked and banded Inkling 2 relative-bias attention and the
 faster MoE prompt processing. The other tables in this section were measured on
-b12649; the context and ubatch limits they set have not been re-measured on
-b12858, so the unit keeps 256K and ubatch 1024 and spends the ~7 GB it frees on
-headroom.
-### Speculation: DSpark is a regression here, ngram-mod is free
+b12649.
+
+### 384K on b12858
+
+The compute buffer no longer forces a smaller ubatch past 256K, so the unit now
+runs `--ctx-size 393216` at ubatch 1024. One server per row, cold loads, unit
+flags otherwise unchanged:
+
+| ctx | VRAM peak (MiB) | 26K prefill | 100K prefill | decode | 2 concurrent | needle |
+| --- | --------------- | ----------- | ------------ | ------ | ------------ | ------ |
+| 262 144 | 21 073 | ~3 970 tok/s | 3 209 tok/s | 98.8 tok/s | 110.8 tok/s | 5/5 at 200K |
+| **393 216** (3 loads) | **22 729–22 751** | **~3 840–3 870 tok/s** | **~3 155 tok/s** | **~100 tok/s** | 106–111 tok/s | **5/5 at 350K** |
+| 524 288 | 24 395 | ~3 890 tok/s | 3 173 tok/s | 100.4 tok/s | 111.5 tok/s | not run |
+
+- 384K costs 1.7 GB and ~2–3 % prefill at 26K, and is still ~5 GB below where
+  the old 256K config sat on b12649 (27 926 MiB). The three cold loads peaked
+  within 22 MiB of each other.
+- A cold 350K-token prompt prefills at 1 895 tok/s (184.6 s to first token) and
+  all five needles are recalled.
+
+### 640K + DSpark on b12858
+
+The unit is sized for two agent sessions that a router compacts at ~272K
+tokens, plus the compaction request itself (full history + a summarise
+instruction + the summary), in one `--kv-unified` pool. Same flags otherwise:
+
+| config | VRAM peak (MiB) | 26K / 100K prefill | decode (median of 8) | 2 × 290K + compaction | pool overflow |
+| ------ | --------------- | ------------------ | -------------------- | --------------------- | ------------- |
+| 640K, ngram-mod | 26 291 | ~3 850 / 3 130 tok/s | 100.3 tok/s | both 5/5, compaction OK | idle slot restored from RAM, 1.3 s |
+| **640K, DSpark** (3 loads) | **29 300–29 627** | **~3 740 / 3 079 tok/s** | **124.2 tok/s** | **both 5/5, compaction OK** | **idle slot restored from RAM, 0.9 s** |
+| 512K, DSpark | 27 457 | ~3 820 / 3 119 tok/s | 123.3 tok/s | compaction **HTTP 500**, context exceeded | slot cache dropped, 141 s re-prefill |
+| 640K, no `--kv-unified` | — | — | — | — | fails to start |
+
+- **DSpark is now a +24 % decode win**, the reverse of b12649 (see below). It
+  costs ~3.3 GB: drafter weights 469 MiB, its f16 KV ~2.5 GB, extra compute.
+  Quantising the draft KV or shrinking the draft ubatch did not bring the peak
+  under 29.4 GB, so the defaults are kept. That leaves ~3 GB to the card; if
+  Windows-side GPU use eats it, prefill degrades (restart to recover), WSL
+  memory is not affected.
+- **512K is too small for this workload**: two sessions past 256K exceed the
+  pool and the compaction request fails.
+- **Keep `--kv-unified`.** Without it this build reserves a 48.8 GB compute
+  buffer at 640K (14.2 GB at 320K) and exits during warm-up, with or without
+  DSpark.
+- **Pool overflow is not fatal.** llama.cpp logs `failed to restore state`,
+  saves the idle slot to the host prompt cache, and restores it on its next
+  request. Host RSS peaked at 17 GB with MemAvailable never below 55 GB.
+- **One session's long prefill starves the other's decode** (~1 tok/s while a
+  200K prompt prefills), with either speculation type.
+- Beyond 640K: 768K fits at 27.7 GB without DSpark and recalls 5/5 at 750K, but
+  a cold 600K/750K prompt takes 7.4/10.9 min to first token; 1M peaks at 31 GB.
+
+### Speculation on b12649: DSpark was a regression, ngram-mod was free
 
 Cold, distinct prompts, 8 samples, A/B/A server order to rule out drift
 (256K / q8_0 / ubatch 512):
@@ -191,7 +240,7 @@ with a 128-expert MoE where a draft batch re-reads all expert weights. It also
 costs 2.4 GB. `ngram-mod` drafts from the token history, so it has no weights
 and no buffers: it ties at cold start (within noise of the repeat pair) and is
 13 % faster at depth, where prompts repeat structure. Hence the unit drops
-`--model-draft` entirely.
+`--model-draft` entirely on that build.
 
 An earlier pass appeared to show the opposite because it repeated the same
 prompt three times inside one server; ngram-mod drafts from the context it has
@@ -224,7 +273,7 @@ overrides it per request, verified up to `high`.
 | prefill, 26K prompt               | ~2 075 tok/s              |
 | 2 concurrent requests (unified KV)| 407 tok in 3.4 s → 120 tok/s aggregate |
 | time to first token, warm         | < 1 s                     |
-| start (load 17.6 GB + 256K KV)    | ~4 s with weights in the page cache; minutes on the first cold read from disk |
+| start (load 17.6 GB + 640K KV)    | ~4 s with weights in the page cache; minutes on the first cold read from disk |
 
 ## End-to-end checks (this unit, verbatim flags)
 
@@ -258,12 +307,12 @@ re-downloads only files whose size or sha256 changed.
 | Flag | Reason |
 | ---- | ------ |
 | `--n-gpu-layers all` | 17.6 GB fits; nothing belongs on the CPU |
-| `--ctx-size 262144` | largest context that keeps ubatch 1024 with real headroom (see the 384K attempt) |
-| `--parallel 2` + `--kv-unified` | two agent sessions share one 256K pool instead of splitting it 128K each |
+| `--ctx-size 655360` | two ~272K sessions plus compaction in one pool (see 640K + DSpark on b12858) |
+| `--parallel 2` + `--kv-unified` | two agent sessions share one 640K pool; split mode fails to start on this build |
 | `--flash-attn on` | required for quantised KV; sm_120 supports it |
 | `--cache-type-k/v q4_0` | 2.2 GB below q8_0 at 256K, speed and 200K needle recall unchanged; K and V must match |
 | `--ubatch-size 1024` | +10 % prefill over 512; 2048 collapses prefill to 78 tok/s |
-| `--spec-type ngram-mod` | free speculation; ties cold, +13 % at depth |
+| `--model-draft` + `--spec-type draft-dspark` | +24 % decode on b12858 for ~3.3 GB; `--spec-draft-n-max 2` per Unsloth |
 | `--cache-ram 16384` | bounds the host prompt cache so WSL memory cannot grow without limit; `-1` measured no better |
 | `--ctx-checkpoints 16` | cheap rewind points for long agent turns |
 | `--metrics` | the table above is reproducible from `/metrics` |
@@ -283,10 +332,10 @@ prefill.
   24-block MoE; a dense 27B needs far more KV per token.
 - **q4_0 KV is a headroom decision, not a speed decision.** At ≤128K, f16 is
   within noise; use f16 if you lower `--ctx-size`. Keep K and V the same type.
-- **Headroom is ~11.5 GB on b12858 (~4.7 GB on b12649), of which ~2.2 GB is
-  held by Windows and other processes.** On b12649, raising `--ctx-size` past 256K needs a smaller ubatch (see the
-  384K attempt); a larger ubatch or another draft model will cross the cliff and
-  make prefill pathological rather than merely slower.
+- **Headroom is ~3 GB at 640K with DSpark.** Peak is 29.3–29.6 GB of 32.6 GB,
+  so a Windows-side GPU app using a few GB can push the driver into
+  oversubscription; the symptom is collapsed prefill, and restarting the unit
+  recovers it. Swap DSpark back to `--spec-type ngram-mod` for ~6 GB headroom.
 - **`--reasoning-effort low` is a default, not a cap.** Long reasoning tasks
   that need `high` must ask for it per request.
 - **The first start after a reboot is slow** — the 17.6 GB of weights have to
