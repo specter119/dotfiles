@@ -346,10 +346,6 @@ marimo = '~/.config'
 [multica.files]
 'multica/config' = '~/.config'
 
-[multica.variables.multica]
-app_url = 'http://localhost:3000'
-server_url = 'http://localhost:8080'
-
 [enterprise-proxy.variables.enterprise_proxy]
 url = ''
 
