@@ -84,8 +84,9 @@ redist downloads are required, not defensive.
 
 ## Measured on this card
 
-Every number below comes from this machine, this GPU, this build
-(b12649-mix-c7059d6). Raw logs: `/tmp/inkling-work/bench*.jsonl`.
+Every number below comes from this machine and this GPU. Unless a table says
+otherwise it was measured on b12649-mix-c7059d6; the unit now runs
+b12858-mix-86f7dbf (see [Upgrade to b12858](#upgrade-to-b12858-mix-86f7dbf)).
 
 ### Context size vs. the VRAM cliff
 
@@ -107,8 +108,8 @@ VRAM into host RAM. The cliff is sharp and it is what picks `--ctx-size` and
 Three things this table settles:
 
 - **q8_0 KV is worth ~4 GB at 256K**, not a marginal amount: 31 642 → 27 631 MiB,
-  for a decode difference inside noise (92.9 vs 90.6 tok/s). That is the whole
-  reason it is in the unit.
+  for a decode difference inside noise (92.9 vs 90.6 tok/s). q4_0 goes a further
+  2.2 GB; see [KV q4_0 and the 384K attempt](#kv-q4_0-and-the-384k-attempt).
 - **256K with f16 KV technically fits** (981 MiB spare) but sits one allocation
   away from the cliff — adding a drafter at the same context pushed it to
   32 282 MiB and the identical prompt timed out instead of prefilling.
@@ -116,6 +117,62 @@ Three things this table settles:
   That is affordable only because q8_0 freed 4 GB first. ubatch 2048 does not
   fit at all and collapses prefill to **78 tok/s**.
 
+### KV q4_0 and the 384K attempt
+
+Re-measured on the same build with the unit's other flags unchanged (mmproj
+loaded, `--parallel 2`, cold distinct prompts, 2–3 cold loads each):
+
+| ctx     | KV   | ubatch | VRAM peak (MiB) | 26K prefill   | decode      |
+| ------- | ---- | ------ | --------------- | ------------- | ----------- |
+| 262 144 | q8_0 | 1024   | 30 104          | ~2 230 tok/s  | ~90 tok/s   |
+| **262 144** | **q4_0** | **1024** | **27 926** | **~2 240 tok/s** | **~91 tok/s** |
+| 393 216 | q4_0 | 512    | 29 439          | ~2 140 tok/s  | ~91 tok/s   |
+| 393 216 | q4_0 | 832    | 31 279          | ~2 180 tok/s  | ~91 tok/s   |
+| 393 216 | q4_0 | 1024   | 32 281          | at the cliff  | —           |
+| 524 288 | q4_0 | 512    | > 32 200        | **cliff**     | —           |
+
+- **q4_0 KV costs nothing measurable here.** Prefill and decode are inside
+  noise, and a 200K-token needle test (5 facts at different depths, temp 0)
+  scored 5/5 for both q8_0 and q4_0 at 256K, and 5/5 at ~350K tokens with
+  q4_0 at 384K.
+- **K and V must be the same type.** For q8_0/q4_0 this prebuilt logs
+  `no FlashAttention vector kernel compiled for K/V types q8_0-q4_0, converting
+  K and V to f16 instead (slow)`; 384K with that mix crossed the cliff.
+- **The compute buffer, not KV, is what grows past 256K**, and it scales with
+  ctx × ubatch (`common_memory_breakdown_print`): 7 970 MiB at 256K/ubatch 1024;
+  at 384K, 8 207 (ubatch 512), 10 028 (832), 11 810 (1024), 20 177 (2048).
+  More context has to be paid for in ubatch.
+- **Why the unit stays at 256K.** 384K/ubatch 512 fits at 29.4 GB, but costs
+  ~4 % prefill and leaves only the ~2.2 GB that Windows and other processes
+  hold outside llama-server as margin; one of its cold loads landed at
+  32 192 MiB and prefilled at 1 545 tok/s. The 2.2 GB q4_0 frees is kept as
+  headroom instead.
+- **Rejected:** `--batch-size 4096 --ubatch-size 2048` (62 tok/s prefill at
+  384K, 1 610 at 256K), ubatch 1536 (~2 100 tok/s at 256K, slower than 1024),
+  `--no-mmproj-offload` (saves ~840 MiB, but a 1 026-token image goes from
+  ~1.2 s to ~8 s).
+- **`--cache-ram`:** `-1`, `16384` and `32768` behaved identically in testing
+  (RSS 3.0 → 3.9 GB, a repeated 26K prompt served from cache in 0.08 s), so the
+  unit bounds it at 16 GB to keep WSL memory from growing without limit.
+
+### Upgrade to b12858-mix-86f7dbf
+
+Same unit flags (256K, q4_0 KV, ubatch 1024), A/B/A server order, cold
+distinct prompts, temperature 0:
+
+| build | VRAM after load (MiB) | 26K prefill | 100K prefill | decode (median of 8) |
+| ----- | --------------------- | ----------- | ------------ | -------------------- |
+| b12858-mix-86f7dbf | **21 061** | **~3 960 tok/s** | **3 213 tok/s** | **100.8 tok/s** |
+| b12649-mix-c7059d6 | 27 973 | ~2 245 tok/s | 1 826 tok/s | 93.4 tok/s |
+| b12858-mix-86f7dbf (repeat) | 21 053 | ~3 910 tok/s | 3 187 tok/s | 102.8 tok/s |
+
+A cold 200K-token prompt drops from 137.5 s to 79.7 s to first token. Quality
+checks on the new build: 6/6 fixed QA, 5/5 needle recall at 200K. The release
+notes credit the chunked and banded Inkling 2 relative-bias attention and the
+faster MoE prompt processing. The other tables in this section were measured on
+b12649; the context and ubatch limits they set have not been re-measured on
+b12858, so the unit keeps 256K and ubatch 1024 and spends the ~7 GB it frees on
+headroom.
 ### Speculation: DSpark is a regression here, ngram-mod is free
 
 Cold, distinct prompts, 8 samples, A/B/A server order to rule out drift
@@ -201,13 +258,13 @@ re-downloads only files whose size or sha256 changed.
 | Flag | Reason |
 | ---- | ------ |
 | `--n-gpu-layers all` | 17.6 GB fits; nothing belongs on the CPU |
-| `--ctx-size 262144` | largest context with usable headroom (see cliff table) |
+| `--ctx-size 262144` | largest context that keeps ubatch 1024 with real headroom (see the 384K attempt) |
 | `--parallel 2` + `--kv-unified` | two agent sessions share one 256K pool instead of splitting it 128K each |
 | `--flash-attn on` | required for quantised KV; sm_120 supports it |
-| `--cache-type-k/v q8_0` | the fit decision: 1.6 GB cheaper than f16, −0.4 % decode |
+| `--cache-type-k/v q4_0` | 2.2 GB below q8_0 at 256K, speed and 200K needle recall unchanged; K and V must match |
 | `--ubatch-size 1024` | +10 % prefill over 512; 2048 collapses prefill to 78 tok/s |
 | `--spec-type ngram-mod` | free speculation; ties cold, +13 % at depth |
-| `--cache-ram -1` | prompt cache unbounded in host RAM (78 GB available) |
+| `--cache-ram 16384` | bounds the host prompt cache so WSL memory cannot grow without limit; `-1` measured no better |
 | `--ctx-checkpoints 16` | cheap rewind points for long agent turns |
 | `--metrics` | the table above is reproducible from `/metrics` |
 | `--jinja` | the model's chat template needs it (tools, effort, thinking) |
@@ -215,18 +272,21 @@ re-downloads only files whose size or sha256 changed.
 | `--image-max-tokens 4000` | bounds vision cost on a 32 GB card |
 | `--temp/--top-p/--top-k/--min-p` | sampling defaults for OpenAI-compatible clients (clients override) |
 
-No `--fit`: the defaults are already measured to fit, and `--fit` would silently
-retune them per boot.
+No `--fit`: the defaults are already measured to fit. With `--n-gpu-layers all`
+set explicitly, the default `--fit on` aborts at startup (`n_gpu_layers already
+set by user`) and changes nothing; on, off and unset measured identical VRAM and
+prefill.
 
 ## Known limits
 
-- **Do not copy this KV budget to a dense model.** q8_0 KV here is sized for a
+- **Do not copy this KV budget to a dense model.** q4_0 KV here is sized for a
   24-block MoE; a dense 27B needs far more KV per token.
-- **q8_0 KV is a fit decision, not a speed decision.** At ≤128K, f16 is within
-  noise — use f16 if you lower `--ctx-size`.
-- **Headroom is 2.5 GB.** Raising `--ctx-size` past 256K, or adding another
-  draft model, will cross the cliff and make prefill pathological rather than
-  merely slower.
+- **q4_0 KV is a headroom decision, not a speed decision.** At ≤128K, f16 is
+  within noise; use f16 if you lower `--ctx-size`. Keep K and V the same type.
+- **Headroom is ~11.5 GB on b12858 (~4.7 GB on b12649), of which ~2.2 GB is
+  held by Windows and other processes.** On b12649, raising `--ctx-size` past 256K needs a smaller ubatch (see the
+  384K attempt); a larger ubatch or another draft model will cross the cliff and
+  make prefill pathological rather than merely slower.
 - **`--reasoning-effort low` is a default, not a cap.** Long reasoning tasks
   that need `high` must ask for it per request.
 - **The first start after a reboot is slow** — the 17.6 GB of weights have to

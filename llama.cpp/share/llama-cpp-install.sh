@@ -34,9 +34,9 @@ set -euo pipefail
 
 # --- pinned inputs -----------------------------------------------------------
 # A bump means new TAG + ASSET_SHA256 below, then `update` and a README refresh.
-TAG="b12649-mix-c7059d6"
+TAG="b12858-mix-86f7dbf"
 ASSET="app-${TAG}-linux-x64-cuda13-portable.tar.gz"
-ASSET_SHA256="ceaa18c2dd2a2343afc3414691857564b0388d4c7317c332175eba2a47ce831f"
+ASSET_SHA256="586528ddc4b316db1cbd9363dcaddbdd1aa6ea50b6e840da37d17e98d0e61a6b"
 ASSET_URL="https://github.com/unslothai/llama.cpp/releases/download/${TAG}/${ASSET}"
 
 # CUDA redistributable runtime the bundle was built against (toolkit 13.3).
@@ -57,6 +57,7 @@ RUNTIME_SONAMES=(libcudart.so.13 libcublas.so.13 libcublasLt.so.13 libnvJitLink.
 
 OPT_DIR="${LLAMA_CPP_OPT_DIR:-$HOME/.local/opt/llama.cpp}"
 PREFIX="$OPT_DIR/$TAG"
+BUILD="${TAG#b}"; BUILD="${BUILD%%-*}"
 CURRENT="$OPT_DIR/current"
 
 log() { echo "[llama-cpp-install] $*"; }
@@ -94,7 +95,7 @@ verify() {
   out="$("$CURRENT/llama-server" --version 2>&1 | head -1)" ||
     die "llama-server --version failed"
   case "$out" in
-    *"build 12649"*) log "$out" ;;
+    *"build ${BUILD}"*) log "$out" ;;
     *) log "warning: build string does not match the pinned tag: $out" ;;
   esac
 }

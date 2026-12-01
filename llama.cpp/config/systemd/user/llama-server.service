@@ -20,6 +20,13 @@ ExecStartPre=%h/.local/share/llama-server/model-sync.sh ensure
 # it ties at cold start and is 13% faster at depth, and costs no VRAM because it
 # has no weights. See README "Measured on this card".
 #
+# --cache-type-k/v q4_0: at 256K on b12649 it peaked 2.2 GB below q8_0 (27 926 vs
+# 30 104 MiB) with prefill and decode inside noise, and a 200K-token needle
+# test still scored 5/5. Keep K and V the same type: this prebuilt has no
+# FlashAttention kernel for mixed q8_0/q4_0 and converts both to f16.
+# The freed VRAM is kept as headroom, not spent on context; see README
+# "KV q4_0 and the 384K attempt" for why.
+#
 # --reasoning-effort low: the model's chat template defaults to "Thinking effort
 # level: 0.9" when a client sends no reasoning_effort. On a personal-agent style
 # question that default spent 1068 tokens / 12.1 s where "low" spent 354 / 3.7 s
@@ -36,14 +43,14 @@ ExecStart=%h/.local/opt/llama.cpp/current/llama-server \
     --parallel 2 \
     --kv-unified \
     --flash-attn on \
-    --cache-type-k q8_0 \
-    --cache-type-v q8_0 \
+    --cache-type-k q4_0 \
+    --cache-type-v q4_0 \
     --batch-size 2048 \
     --ubatch-size 1024 \
     --spec-type ngram-mod \
     --spec-ngram-mod-n-min 8 \
     --spec-ngram-mod-n-max 16 \
-    --cache-ram -1 \
+    --cache-ram 16384 \
     --ctx-checkpoints 16 \
     --metrics \
     --jinja \
