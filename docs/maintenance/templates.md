@@ -88,6 +88,8 @@ with the same name are replaced; tables are merged by key.
   published upstream may stay hardcoded. `chromium/chromium-flags.conf` carries
   the Chromium project's public OAuth2 client id/secret; these are not personal
   secrets.
+- **Tool-owned**: the tool keeps the value in its own config file and no
+  variable is tracked here; see `live-state.md#tool-owned-config`.
 
 Checks and evidence live in
 `.agents/skills/dotfiles-config-rendering-review/SKILL.md`.

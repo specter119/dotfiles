@@ -76,6 +76,20 @@ To converge in one pass, run
 Checks and evidence live in
 `.agents/skills/dotfiles-live-state-review/SKILL.md`.
 
+## Tool-owned config
+
+A value the tool keeps in its own config file may be left untracked. Rendering a
+template that pins the same keys gives the file two writers: the tool rewrites it
+at start, and every later deploy either conflicts or reverts. `multica` is the
+example: the unit only runs `multica daemon start`, and
+`~/.multica/config.json` holds the endpoints next to the workspace token.
+
+The trade is explicit: no variable means no placeholder, no reverse sync, and no
+fresh-machine seed, so a machine that has never run the tool's own `config set`
+starts from the tool's CLI defaults. Take this option when the file also carries
+a credential, which the repo must never track; otherwise prefer a variable plus
+reverse sync.
+
 ## Deploy conflict
 
 A conflict means the live file changed. Extract the value into a variable or

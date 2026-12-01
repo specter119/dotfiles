@@ -197,7 +197,7 @@ owner_documents = [
 ]
 skill = ".agents/skills/dotfiles-service-lifecycle-review/SKILL.md"
 unopposed_stake = "S6"
-paths = ["*/systemd/user/**", "sway/sway/config.d/**", "sway/sway/session-stop", "voxtype/output-hook.d/**"]
+paths = ["**/systemd/**", "sway/sway/config.d/**", "sway/sway/session-stop", "voxtype/output-hook.d/**"]
 keywords = ["systemd", "graphical-session", "sway-session", "PartOf", "After", "Wants", "default.target", "sockets.target", "output-hook"]
 
 [[surface]]
@@ -420,6 +420,20 @@ stances = ["dotfiles-portability-stance", "dotfiles-live-state-stance"]
 surfaces = ["live-state-review"]
 owner = "maintainer"
 next_action = "add a sync function and a fixture before enabling reverse sync"
+
+[[decision]]
+id = "D9-tool-owned-config"
+kind = "sacrifice"
+summary = "Leave a value in the tool's own config file instead of tracking a variable the tool rewrites; no placeholder, no reverse sync."
+owner_document = "docs/maintenance/live-state.md#tool-owned-config"
+reopen_when = "the tool gains a declarative config the repo can render, or a fresh machine must come up pointing at non-default endpoints"
+axes = ["portability-vs-live-state"]
+stances = ["dotfiles-portability-stance", "dotfiles-live-state-stance"]
+surfaces = ["live-state-review"]
+sacrificed = "dotfiles-portability-stance"
+given_up = "the repo alone seeds the value on a fresh machine"
+decided_by = "user"
+status = "implemented"
 
 [[unrepresented]]
 id = "U-template-readability"
