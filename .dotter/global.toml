@@ -454,10 +454,9 @@ depends = [
   'pi',
   'bub',
   'codex',
-  'chatgpt',
-  'multica',
-  'dsh',
   'antigravity',
+  'multica',
+  'chatgpt',
 ]
 
 [agent.files]

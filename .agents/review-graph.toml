@@ -157,8 +157,7 @@ paths = [
   "rclone/config/rclone.conf",
   "antigravity/antigravity/settings.json",
   "glab/config.yml",
-  "scoop/config.json",
-  "dsh/**"
+  "scoop/config.json"
 ]
 keywords = ["reverse sync", "serialization", "local.toml", "drift", "reverse_sync", "byte-identical"]
 

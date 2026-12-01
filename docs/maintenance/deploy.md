@@ -41,14 +41,13 @@ into templates or reverse-sync the provider list.
 - `refresh_magpie_codex_catalog` writes `~/.config/codex/magpie-models.json`
   from the gateway, not from `magpie codex`: that command rewrites the
   Dotter-owned `config.toml`.
-- `refresh_magpie_pi_models` runs `magpie pi` with the model Dotter just
-  rendered, so magpie leaves `pi/pi/settings.json` byte-equal; any other model
-  makes it rewrite the file and the next deploy refuses it. The responses
-  normalization must follow every `magpie pi` run, because magpie rewrites
-  `models.json` each time.
-- `refresh_magpie_dsh_models` runs `magpie dsh` with `dsh.default_model`, then
-  puts the provider back on the Anthropic wire: magpie owns the model list, the
-  wire is ours.
+- `refresh_magpie_pi_models` writes `~/.config/pi/models.json` from the gateway
+  `/v1/models`, not from `magpie pi`: the host CLI's catalog lags the container
+  gateway and drops models it already serves. Cost, promptCache and compat
+  survive from the previous file when the id is unchanged, and the whole
+  provider is pinned to the responses wire.
+- No refresh step drives the `magpie` CLI. Model facts come from the gateway
+  endpoints; the CLI is not a deploy dependency.
 - The refresh steps warn and keep the previous artifact when they fail. Route,
   format, and normalization details live in the script comments.
 - Runtime artifacts are deploy-time files under `$XDG_RUNTIME_DIR/dotter/`:

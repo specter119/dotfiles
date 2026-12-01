@@ -35,7 +35,6 @@ CODEX_CONFIG = agent_path('CODEX_HOME', Path.home() / '.codex', 'config.toml')
 ANTIGRAVITY_SETTINGS = agent_path('ANTIGRAVITY_CLI_HOME', Path.home() / '.config/antigravity', 'settings.json')
 GLAB_CONFIG = XDG_CONFIG_HOME / 'glab-cli' / 'config.yml'
 SCOOP_CONFIG = XDG_CONFIG_HOME / 'scoop' / 'config.json'
-DSH_PATCH = agent_path('DSH_HOME', Path.home() / '.dsh', 'profiles', 'web', 'cordis.patch.yml')
 MAGPIE_SETTINGS = XDG_CONFIG_HOME / 'magpie' / 'settings.json'
 RCLONE_CONFIG = XDG_CONFIG_HOME / 'rclone' / 'rclone.conf'
 
@@ -201,21 +200,6 @@ def sync_trusted_workspaces(table: tomlkit.items.Table, key: str, value: object)
         return False
     table[key] = live
     return True
-
-
-def read_dsh_default_model(path: Path) -> str | None:
-    """Read the model dsh's profile patch sets in its agent-default-model entry."""
-    if not path.is_file():
-        return None
-    in_entry = False
-    for line in path.read_text(encoding='utf-8').splitlines():
-        stripped = line.strip()
-        if stripped.startswith('- id:'):
-            in_entry = stripped.split(':', 1)[1].strip() == 'agent-default-model'
-            continue
-        if in_entry and stripped.startswith('model:'):
-            return stripped.split(':', 1)[1].strip().strip('"\'')
-    return None
 
 
 def normalize_string_map(value: object) -> dict[str, str]:
@@ -585,12 +569,6 @@ def main() -> None:
             'checkin_plugins',
             magpie_data.get('pluginCheckins', {}),
         )
-
-    # dsh: model magpie wrote into the profile patch
-    dsh_model = read_dsh_default_model(DSH_PATCH)
-    if dsh_model:
-        dsh_table = ensure_table(doc, 'variables', 'dsh')
-        changed |= sync_string(dsh_table, 'default_model', dsh_model)
 
     # opencode: model
     opencode_data = read_jsonc(OPENCODE_CONFIG)
