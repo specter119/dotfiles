@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "lody": "^0.118.1"
+    "lody": "^0.119.0"
   },
   "name": "lody-service",
   "private": true,
