@@ -219,6 +219,12 @@ projects = []
 hook_states = []
 local_mcp_servers = []
 
+[fx.files]
+fx = '~/.config'
+
+[fx.variables.fx]
+model = 'auto/deepseek-v4.1-flash'
+
 [chatgpt.files]
 chatgpt = '~/.config'
 
@@ -454,6 +460,7 @@ depends = [
   'pi',
   'bub',
   'codex',
+  'fx',
   'antigravity',
   'multica',
   'chatgpt',

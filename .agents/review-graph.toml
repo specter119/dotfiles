@@ -145,6 +145,7 @@ contends = ["portability-vs-live-state"]
 unopposed_stake = "S4"
 paths = [
   ".dotter/scripts/live_config_reverse_sync.py",
+  ".dotter/scripts/fx_model_catalog.py",
   ".dotter/pre_deploy.sh",
   ".dotter/wsl.toml",
   ".dotter/windows.toml",
@@ -154,6 +155,7 @@ paths = [
   "magpie/settings.json",
   "opencode/config/opencode.jsonc",
   "codex/codex/config.toml",
+  "fx/fx/settings.json",
   "rclone/config/rclone.conf",
   "antigravity/antigravity/settings.json",
   "glab/config.yml",
@@ -431,6 +433,20 @@ stances = ["dotfiles-portability-stance", "dotfiles-live-state-stance"]
 surfaces = ["live-state-review"]
 sacrificed = "dotfiles-portability-stance"
 given_up = "the repo alone seeds the value on a fresh machine"
+decided_by = "user"
+status = "implemented"
+
+[[decision]]
+id = "D10-fx-gateway-catalog"
+kind = "sacrifice"
+summary = "Generate fx's model catalog from the magpie gateway as the profile renders, instead of tracking a snapshot or driving the magpie binary."
+owner_document = "docs/maintenance/deploy.md#runtime-artifacts"
+reopen_when = "fx accepts a catalog file separate from its profile, or the gateway becomes readable without a running magpie"
+axes = ["portability-vs-live-state"]
+stances = ["dotfiles-portability-stance", "dotfiles-live-state-stance"]
+surfaces = ["live-state-review"]
+sacrificed = "dotfiles-portability-stance"
+given_up = "a deploy renders a complete catalog without the gateway running"
 decided_by = "user"
 status = "implemented"
 

@@ -55,6 +55,14 @@ into templates or reverse-sync the provider list.
   need the same derived value, and treat it as disposable. Templates may read
   it with `command_output`, but it must not be committed back into repo-managed
   config.
+- `fx/fx/settings.json` takes its model catalog from `fx_model_catalog.py`,
+  which only that template needs, so it runs from `command_output` instead of a
+  pre-deploy artifact. It maps the gateway's `/v1/models` onto fx's
+  `model_metadata` and drops an output limit that is not smaller than the
+  context window, because fx rejects the equal pair the gateway reports for the
+  Grok families. An unreachable gateway keeps the catalog already in the
+  deployed profile. Driving `magpie fx` instead would refresh the same catalog
+  but rewrite the whole profile, losing the authored connection.
 
 If a refresh function fails, report the artifact and the command; do not leave a
 half-written file that the next deploy will treat as source state.

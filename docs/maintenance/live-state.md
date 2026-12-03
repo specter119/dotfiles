@@ -48,6 +48,12 @@ because magpie omits an empty map. `agentContexts` is not rendered at all: it is
 machine state magpie derives per local model, so a rendered copy drifts as soon
 as another model is added. Drop it from the live file instead of tracking it.
 
+`fx/fx/settings.json` is one compact line, because fx writes compact JSON with
+keys in insertion order and a trailing newline; the catalog helper emits compact
+JSON without a newline for the same reason, and `prek.toml` keeps the template
+out of `check-json` and `pretty-format-json`, which would reformat its bytes.
+Only `models.magpie` reverse-syncs, from the model fx's own picker saved.
+
 ## Local schema differences
 
 When a variable is renamed or removed, update the tracked placeholder, template,

@@ -1,0 +1,1 @@
+{"provider":"magpie","providers":{"magpie":{"protocol":"openai-chat-completions","base_url":"http://127.0.0.1:3425/v1","auth":{"type":"bearer","env":"MAGPIE_API_KEY"},"tool_choice_mode":"send","model_metadata":{{command_output "python3 .dotter/scripts/fx_model_catalog.py"}}}},"models":{"magpie":"{{fx.model}}"},"permission_mode":"full-access","yolo_acknowledged":true}

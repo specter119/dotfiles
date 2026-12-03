@@ -36,6 +36,7 @@ ANTIGRAVITY_SETTINGS = agent_path('ANTIGRAVITY_CLI_HOME', Path.home() / '.config
 GLAB_CONFIG = XDG_CONFIG_HOME / 'glab-cli' / 'config.yml'
 SCOOP_CONFIG = XDG_CONFIG_HOME / 'scoop' / 'config.json'
 MAGPIE_SETTINGS = XDG_CONFIG_HOME / 'magpie' / 'settings.json'
+FX_SETTINGS = agent_path('FX_HOME', XDG_CONFIG_HOME / 'fx', 'settings.json')
 RCLONE_CONFIG = XDG_CONFIG_HOME / 'rclone' / 'rclone.conf'
 
 
@@ -595,6 +596,16 @@ def main() -> None:
             codex_table,
             'hook_states',
             codex_data.get('hooks', {}).get('state', {}),
+        )
+
+    # fx: the model its picker saved into the profile
+    fx_data = read_json(FX_SETTINGS)
+    if fx_data:
+        fx_table = ensure_table(doc, 'variables', 'fx')
+        changed |= sync_string(
+            fx_table,
+            'model',
+            (fx_data.get('models') or {}).get('magpie'),
         )
 
     # antigravity: trustedWorkspaces
