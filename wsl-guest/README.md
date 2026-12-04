@@ -51,9 +51,18 @@ Tool-written state is covered in `docs/maintenance/live-state.md`.
 
 ## Environment
 
-`config/environment.d/wslg.conf` pins `MESA_D3D12_DEFAULT_ADAPTER_NAME` and the
-d3d12 drivers, and forces `GDK_BACKEND=x11` so a GTK file chooser can be made
-transient for its Xwayland parent.
+`config/environment.d/wslg.conf` pins `MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA`:
+mesa d3d12 otherwise selects the integrated adapter, whose Windows driver fails
+allocations under WSL, and the pin falls back to the default when no NVIDIA
+adapter matches.
+
+It also forces `GDK_BACKEND=x11` with `DISPLAY=:0`. WSLg serves both Wayland
+(its weston) and X11 (Xwayland on `:0`), but `systemd --user` never inherits
+the `DISPLAY` that WSLg hands to interactive sessions. Unpinned, GTK falls back
+to the Wayland socket, so a D-Bus activated portal opens on Wayland while the
+Electron or Xwayland application that requested it stays on X11; such a dialog
+cannot be made transient for its X11 parent and the pending file chooser freezes
+its caller with "Failed to associate portal window with parent window".
 
 `config/environment.d/wsl-win-home.conf` renders the Windows home and Scoop paths
 through PowerShell at deploy time, so changes on the Windows side need a deploy

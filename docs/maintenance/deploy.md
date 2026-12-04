@@ -79,6 +79,16 @@ manager reads them in filename order: a later file wins. `agentic-xdg.conf`
 sorts before every `<pkg>.conf`, so a package fragment silently overrides it.
 Define a variable in exactly one fragment.
 
+A path-valued variable resolves from its XDG base directory
+(`${XDG_CONFIG_HOME:-$HOME/.config}`, `${XDG_DATA_HOME:-$HOME/.local/share}`,
+`${XDG_CACHE_HOME:-$HOME/.cache}`, `${XDG_STATE_HOME:-$HOME/.local/state}`,
+`${XDG_BIN_HOME:-$HOME/.local/bin}`) and starts from `$HOME` only for a path
+with no base variable (`~/.local/opt`, `~/.nix-profile`). A literal
+`$HOME/<base>/...` keeps working on the machine it was written on and diverges
+silently wherever the base directory moved. Run
+`/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator`
+to see the resolved values without restarting the user manager.
+
 ## Session services
 
 Graphical-session services are decoupled from the compositor through systemd
