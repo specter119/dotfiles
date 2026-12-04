@@ -114,4 +114,5 @@ Extensions point from the plugin to the host through the host's drop-in
 directory: `sway/config.d/` for sway snippets (keybindings live with the package
 that owns the tool) and `voxtype/output-hook.d/` for executables that voxtype
 runs around typing, via `voxtype/output-hook pre|post`. The host never names its
-plugins.
+plugins. The plugin gates its extension on the host package
+(`if = 'dotter.packages.<host>'`), so a machine without the host deploys none.

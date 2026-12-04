@@ -56,9 +56,13 @@ niri = '~/.config'
 
 [voxtype.files]
 voxtype = '~/.config'
+'voxtype/sway' = { target = '~/.config/sway', type = 'symbolic', if = 'dotter.packages.sway' }
 
 [voxtype.variables.voxtype]
 device = ''
+
+[voxtype-wsl-bridge]
+depends = ['voxtype']
 
 [voxtype-wsl-bridge.files]
 'voxtype-wsl-bridge/config' = '~/.config'
@@ -73,6 +77,7 @@ fontconfig = '~/.config/fontconfig'
 
 [fcitx5.files]
 fcitx5 = '~/.config'
+'fcitx5/voxtype' = { target = '~/.config/voxtype', type = 'symbolic', if = 'dotter.packages.voxtype' }
 
 [fcitx5.variables.fcitx5]
 theme = 'Material-Color-Teal'
