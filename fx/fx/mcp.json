@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "cua-driver": {
+      "command": [
+        "cua-driver",
+        "mcp"
+      ],
+      "env": {{command_output 'python3 .dotter/scripts/cua_mcp_env.py'}}
+    }
+  }
+}

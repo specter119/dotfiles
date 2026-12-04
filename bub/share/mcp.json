@@ -1,7 +1,14 @@
 {
-  "mcpServers": {{#if dotter.packages.wsl-guest}}{
+  "mcpServers": {
+    "cua-driver": {
+      "command": "cua-driver",
+      "args": [
+        "mcp"
+      ],
+      "env": {{command_output 'python3 .dotter/scripts/cua_mcp_env.py'}}
+    }{{#if dotter.packages.wsl-guest}},
     "kaze": {
       "command": "kaze-mcp"
-    }
-  }{{else}}{}{{/if}}
+    }{{/if}}
+  }
 }

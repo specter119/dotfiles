@@ -14,6 +14,11 @@
         "WINDSURF_API_KEY": "{{replace (command_output 'rbw get windsurf-api-key') '\n' ''}}"
       },
       "description": "Semantic code search across the current repository."
+    },
+    "cua-driver": {
+      "command": "cua-driver",
+      "args": ["mcp"],
+      "description": "Drives native GUI apps: accessibility-tree snapshots, element-token actions, menus and window geometry."
     }{{#if dotter.packages.wsl-guest}},
     "onenote": {
       "command": "deskhand",
