@@ -427,6 +427,17 @@ client_secret = ''
 token = ''
 zotero_remote = ''
 
+[feast-backup.files]
+# A directory mapping with an `if` needs an explicit type; template also keeps
+# the unit a real rendered file rather than a symlink.
+'feast-backup/containers/systemd' = { target = '~/.config/containers/systemd', type = 'template', if = 'feast_backup.dir' }
+'feast-backup/systemd/user' = { target = '~/.config/systemd/user', type = 'template', if = 'feast_backup.dir' }
+# Template, not symlink: the container bind-mounts this script.
+'feast-backup/feast-backup' = { target = '~/.config/feast-backup', type = 'template', if = 'feast_backup.dir' }
+
+[feast-backup.variables.feast_backup]
+dir = ''
+
 [cli]
 depends = ['fish', 'yazi', 'atuin', 'aria2']
 

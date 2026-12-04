@@ -1,0 +1,26 @@
+[Unit]
+Description=Feast features bucket backup (Silo -> OneDrive-synced folder)
+Requires=silo.service feast-s3-init.service
+After=silo.service feast-s3-init.service
+# Quoted so a path with spaces stays one mount dependency (Volume= would split it).
+RequiresMountsFor="{{feast_backup.dir}}"
+
+{{#if (command_success "uname -r | grep -qi wsl")}}
+[Quadlet]
+DefaultDependencies=false
+
+{{/if}}
+[Service]
+Type=oneshot
+
+[Container]
+Image=docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+# feast.network, silo and the feast-s3-* secrets come from the quadlet-homelab repo.
+Network=feast.network
+Entrypoint=/bin/sh
+Exec=/backup.sh
+Volume=%h/.config/feast-backup/backup.sh:/backup.sh:ro,Z
+PodmanArgs=--mount "type=bind,source={{feast_backup.dir}},destination=/backup"
+Secret=feast-s3-access-key,type=env,target=AWS_ACCESS_KEY_ID
+Secret=feast-s3-secret-key,type=env,target=AWS_SECRET_ACCESS_KEY
+Label=dev.dozzle.group=quadlet
