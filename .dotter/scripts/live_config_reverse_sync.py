@@ -220,6 +220,17 @@ def sync_string_map(table: tomlkit.items.Table, key: str, value: object) -> bool
     return True
 
 
+def sync_string_list(table: tomlkit.items.Table, key: str, value: object) -> bool:
+    """Sync an ordered string array into local.toml; order is the value."""
+    if not isinstance(value, list):
+        return False
+    live = [item for item in value if isinstance(item, str) and item]
+    if list(table.get(key, [])) == live:
+        return False
+    table[key] = live
+    return True
+
+
 def normalize_enabled_names(value: object) -> list[str]:
     """Normalize a name-to-true map to a sorted list of the names that are on."""
     if not isinstance(value, dict):
@@ -565,6 +576,10 @@ def main() -> None:
         if 'modelWires' in magpie_data:
             changed |= sync_string_map(magpie_table, 'model_wires', magpie_data['modelWires'])
         changed |= sync_string(magpie_table, 'checkin_at', magpie_data.get('checkinAt'))
+        if 'pluginPageOrder' in magpie_data:
+            changed |= sync_string_list(
+                magpie_table, 'plugin_page_order', magpie_data['pluginPageOrder']
+            )
         changed |= sync_enabled_names(
             magpie_table,
             'checkin_plugins',

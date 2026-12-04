@@ -43,8 +43,9 @@ Reproduce the tool's serializer:
   rendering a copy makes every deploy skip.
 
 `magpie/settings.json` pins `guideHidden` and `textSize` because magpie always
-writes them, and renders `modelWires` and `modelCompacts` only when non-empty
-because magpie omits an empty map. `agentContexts` is not rendered at all: it is
+writes them, and renders `modelWires`, `modelCompacts` and `pluginPageOrder` only when
+non-empty because magpie omits them until set; `pluginPageOrder` keeps its
+order, unlike the sorted name lists. `agentContexts` is not rendered at all: it is
 machine state magpie derives per local model, so a rendered copy drifts as soon
 as another model is added. Drop it from the live file instead of tracking it.
 

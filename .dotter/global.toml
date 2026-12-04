@@ -168,6 +168,7 @@ model_wires = {}
 plugin_proxy = ''
 checkin_at = ''
 checkin_plugins = []
+plugin_page_order = []
 
 [nodejs]
 depends = ['bun', 'npm']
