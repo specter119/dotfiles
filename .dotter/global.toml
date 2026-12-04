@@ -5,7 +5,6 @@ url_userinfo_escape = '.dotter/helpers/url_userinfo_escape.rhai'
 depends = [
   'wsl-ssh-agent',
   'voxtype-wsl-bridge',
-  'fcitx5-wslg',
   'wsl-keyring-unlock',
 ]
 
