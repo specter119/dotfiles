@@ -2,11 +2,7 @@
 url_userinfo_escape = '.dotter/helpers/url_userinfo_escape.rhai'
 
 [wsl-guest]
-depends = [
-  'wsl-ssh-agent',
-  'voxtype-wsl-bridge',
-  'wsl-keyring-unlock',
-]
+depends = ['wsl-ssh-agent', 'voxtype-wsl-bridge', 'wsl-keyring-unlock']
 
 [wsl-guest.files]
 'wsl-guest/config' = '~/.config'
@@ -224,6 +220,9 @@ projects = []
 hook_states = []
 local_mcp_servers = []
 
+[cua.files]
+cua = '~/.config'
+
 [fx.files]
 fx = '~/.config'
 
@@ -316,9 +315,6 @@ atuin = '~/.config'
 
 [playwright.files]
 playwright = '~/.config'
-
-[kagi.files]
-kagi = '~/.config'
 
 [nowledge-mem.files]
 'nowledge-mem' = '~/.config'
@@ -500,13 +496,13 @@ depends = ['playwright', 'kaze-mcp']
 [agent-runtime]
 depends = [
   'browser-use',
+  'cua',
   'skm',
   'zellij',
   'nmem',
   'magpie',
   'voxtype',
   'llama.cpp',
-  'kaze-mcp',
 ]
 
 [agent-runtime.files]
