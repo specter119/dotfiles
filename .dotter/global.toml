@@ -196,6 +196,9 @@ julia = '~/.julia'
 'llama.cpp/config' = '~/.config'
 'llama.cpp/share' = '~/.local/share/llama-server'
 
+[strata.files]
+'strata/config' = '~/.config/strata'
+
 [stylua.files]
 stylua = '~/.config/stylua'
 

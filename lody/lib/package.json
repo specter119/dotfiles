@@ -5,8 +5,10 @@
   "name": "lody-service",
   "private": true,
   "trustedDependencies": [
+    "@google/genai",
     "acp-extension-codex-linux-x64",
     "better-sqlite3",
-    "node-pty"
+    "node-pty",
+    "protobufjs"
   ]
 }
