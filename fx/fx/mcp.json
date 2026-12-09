@@ -6,6 +6,32 @@
         "mcp"
       ],
       "env": {{command_output 'python3 .dotter/scripts/cua_mcp_env.py'}}
-    }
+    },
+    "fast-context": {
+      "command": [
+        "bun",
+        "x",
+        "fast-context-mcp"
+      ],
+      "env": {
+        "WINDSURF_API_KEY": "{{replace (command_output 'rbw get windsurf-api-key') '\n' ''}}"
+      }
+    },
+    "magpie": {
+      "type": "http",
+      "url": "http://127.0.0.1:3425/mcp/magpie/hub",
+      "bearer_token_env": "MAGPIE_API_KEY"
+    }{{#if dotter.packages.wsl-guest}},
+    "kaze": {
+      "command": [
+        "kaze-mcp"
+      ]
+    },
+    "onenote": {
+      "command": [
+        "deskhand",
+        "onenote"
+      ]
+    }{{/if}}
   }
 }

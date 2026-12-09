@@ -37,6 +37,7 @@ GLAB_CONFIG = XDG_CONFIG_HOME / 'glab-cli' / 'config.yml'
 SCOOP_CONFIG = XDG_CONFIG_HOME / 'scoop' / 'config.json'
 MAGPIE_SETTINGS = XDG_CONFIG_HOME / 'magpie' / 'settings.json'
 FX_SETTINGS = agent_path('FX_HOME', XDG_CONFIG_HOME / 'fx', 'settings.json')
+MINIMAX_CONFIG = agent_path('MINIMAX_DATA_DIR', Path.home() / '.minimax', 'config.yaml')
 RCLONE_CONFIG = XDG_CONFIG_HOME / 'rclone' / 'rclone.conf'
 
 
@@ -591,6 +592,30 @@ def sync_glab_config(doc: tomlkit.TOMLDocument) -> bool:
     return changed
 
 
+def sync_minimax_config(doc: tomlkit.TOMLDocument) -> bool:
+    """Reverse-sync the model mcode's own picker saved.
+
+    config.yaml is mcode's file, not a template: nothing renders it, and the
+    post-deploy refresh rebuilds the magpie entry around the model the user
+    picked. Recording that pick keeps the deliberate choice out of the refresh
+    and in local.toml, where a vanished model can fall back to it.
+    """
+    if not _is_live_file(MINIMAX_CONFIG):
+        return False
+    try:
+        text = MINIMAX_CONFIG.read_text()
+    except OSError:
+        return False
+    match = re.search(r'^defaultModel:\s*(.+)$', text, re.MULTILINE)
+    if not match:
+        return False
+    value = match.group(1).strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in '"\'':
+        value = value[1:-1]
+    minimax_table = ensure_table(doc, 'variables', 'minimax')
+    return sync_string(minimax_table, 'default_model', value)
+
+
 def main() -> None:
     if LOCAL_TOML.exists():
         doc = tomlkit.parse(LOCAL_TOML.read_text())
@@ -701,6 +726,9 @@ def main() -> None:
             'model',
             (fx_data.get('models') or {}).get('magpie'),
         )
+
+    # minimax: the model mcode's picker saved
+    changed |= sync_minimax_config(doc)
 
     # antigravity: trustedWorkspaces
     antigravity_data = read_json(ANTIGRAVITY_SETTINGS)

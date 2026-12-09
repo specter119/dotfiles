@@ -16,6 +16,9 @@
       }
     }
   },
+  "ideExtensionPromptedAt": {
+    "vscode": 1782694674288
+  },
   "includeCoAuthoredByDroid": false,
   "logoAnimation": "off",
   "mcpAutonomyOverrides": {

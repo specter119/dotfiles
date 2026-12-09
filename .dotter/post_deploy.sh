@@ -282,6 +282,19 @@ PY
 	fi
 }
 
+# MiniMax Code keeps its models in ~/.minimax/config.yaml, not in a catalog
+# file, so the gateway's list is spliced into its own custom_provider.magpie
+# entry (.dotter/scripts/minimax_magpie_catalog.py). `mcode provider add` writes
+# neither limits nor thinking levels, and a fresh install has no magpie entry at
+# all, so this runs on every deploy. A machine without mcode keeps what it has.
+refresh_minimax_catalog() {
+	config="${MINIMAX_DATA_DIR:-$HOME/.minimax}/config.yaml"
+	[ -f "$config" ] || return 0
+	if ! python3 .dotter/scripts/minimax_magpie_catalog.py "$config"; then
+		echo "[WARN] magpie minimax catalog refresh failed; keeping the existing config.yaml"
+	fi
+}
+
 # Magpie reads its settings.json while it runs, and Dotter writes templates in place
 # (truncate, then write). Re-publish the file with a rename afterwards, so the next read
 # sees a complete file instead of falling back to settings.json.bak.
@@ -294,6 +307,7 @@ republish_magpie_settings() {
 
 refresh_magpie_codex_catalog
 refresh_magpie_pi_models
+refresh_minimax_catalog
 republish_magpie_settings
 audit_prek_parser_coverage
 fix_ssh_permissions

@@ -30,10 +30,14 @@
   "textSize": 110{{#if magpie.plugin_page_order}},
   "pluginPageOrder": [ {{~#each magpie.plugin_page_order}}
     "{{this}}"{{#unless @last}},{{/unless}}{{/each}}
-  ]{{/if}}{{#if magpie.model_compacts}},
-  "modelCompacts": { {{~#each magpie.model_compacts}}
-    "{{@key}}": {{this}}{{#unless @last}},{{/unless}}{{/each}}
-  }{{/if}}{{#if magpie.model_wires}},
+  ]{{/if}},
+  "modelOutputs": {
+    "strata/qwen4-35b-a3b-ultra": 16000
+  },
+  "modelCompacts": {
+    "strata/qwen4-35b-a3b-ultra": 272000,
+    "trae-cn/deepseek-v4.1-flash": 100000
+  }{{#if magpie.model_wires}},
   "modelWires": { {{~#each magpie.model_wires}}
     "{{@key}}": "{{this}}"{{#unless @last}},{{/unless}}{{/each}}
   }{{/if}}

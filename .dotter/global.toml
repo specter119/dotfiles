@@ -232,6 +232,11 @@ fx = '~/.config'
 [fx.variables.fx]
 model = 'auto/deepseek-v4.1-flash'
 
+[minimax.files]
+# mcode keeps its own state under ~/.minimax; only its MCP catalog is
+# dotfiles-owned, and Dotter links that one file beside mcode's own files.
+minimax = '~/.minimax'
+
 [chatgpt.files]
 chatgpt = '~/.config'
 
@@ -481,6 +486,7 @@ depends = [
   'bub',
   'codex',
   'fx',
+  'minimax',
   'antigravity',
   'multica',
   'chatgpt',

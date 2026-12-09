@@ -20,6 +20,12 @@ scripts see current vault data. `post_deploy.sh` reloads systemd, refreshes
 magpie artifacts, audits prek parser coverage, and fixes permissions. Both are
 POSIX `sh`; call a Bash-only helper explicitly with `bash ...`.
 
+- `pre_deploy.sh` aborts on WSL when interop is unusable: `powershell.exe` must
+  resolve and return a non-empty `$env:USERPROFILE` and `$env:SCOOP`. The
+  `wsl-win-home` template reads both through `command_output`, Dotter renders a
+  failed command as an empty string, and `environment.d` rejects an empty
+  assignment, so a gate is the only way to keep systemd from dropping the whole
+  fragment. It runs before the reverse sync, so a broken host changes nothing.
 - No literal `{{` in embedded code; Dotter would parse it as a template.
 - Do not post-process a rendered template to remove residue. Fix the template.
 - Do not write secrets or tool-generated runtime state from a post-deploy
@@ -46,6 +52,27 @@ into templates or reverse-sync the provider list.
   gateway and drops models it already serves. Cost, promptCache and compat
   survive from the previous file when the id is unchanged, and the whole
   provider is pinned to the responses wire.
+- `refresh_minimax_catalog` writes magpie's entry into MiniMax Code's own
+  `~/.minimax/config.yaml` (`custom_provider.magpie`) from the gateway
+  `/v1/models`. mcode has no catalog file to overwrite, and `mcode provider
+  add` writes neither limits nor thinking levels, so the entry is spliced
+  into the file mcode rewrites and every other key and comment stays. The
+  shape follows magpie's own agent wiring: the anthropic-messages wire at
+  the gateway root, a flat model key (`/` as `~`) because a SubAgent model
+  may hold one slash only, `compat.allowEmptySignature` for the empty
+  signature the gateway leaves on a non-Claude thinking block, and a
+  `minimax-code` User-Agent. `defaultModel` moves only when it already
+  names magpie. This refresh writes a secret into a tool config: mcode has
+  no environment-variable key that survives its own rewriting, so `apiKey`
+  carries the deployed `MAGPIE_API_KEY`. Per-model state mcode writes in
+  that entry (a model switched off, an effort picked) is rebuilt from the
+  gateway on the next deploy; reopen this if that bites.
+- `refresh_minimax_catalog` moves `defaultModel` only when the model is gone
+  from the gateway, and then to the pick recorded in `local.toml`, not to a
+  model the user never chose. A moved default also drops mcode's
+  `defaultModelContextWindow`, `defaultModelThinking` and
+  `defaultModelVariant`, so the next start re-derives them from the new
+  model's entry instead of carrying the old variant.
 - No refresh step drives the `magpie` CLI. Model facts come from the gateway
   endpoints; the CLI is not a deploy dependency.
 - The refresh steps warn and keep the previous artifact when they fail. Route,

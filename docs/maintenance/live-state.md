@@ -43,9 +43,15 @@ Reproduce the tool's serializer:
   rendering a copy makes every deploy skip.
 
 `magpie/settings.json` pins `guideHidden` and `textSize` because magpie always
-writes them, and renders `modelWires`, `modelCompacts` and `pluginPageOrder` only when
+writes them, and renders `modelWires` and `pluginPageOrder` only when
 non-empty because magpie omits them until set; `pluginPageOrder` keeps its
-order, unlike the sorted name lists. `agentContexts` is not rendered at all: it is
+order, unlike the sorted name lists. `modelOutputs` and `modelCompacts` are
+written whole in the template instead: they are the per-model reply limit and
+compaction window the user sets by hand, the values change when the user says
+so rather than when magpie runs, so the repo is their only writer and nothing
+reverse-syncs them. `droid/config/settings.json` pins `ideExtensionPromptedAt`
+for the same reason: droid writes it once, when it first offers the editor
+extension. `agentContexts` is not rendered at all: it is
 machine state magpie derives per local model, so a rendered copy drifts as soon
 as another model is added. Drop it from the live file instead of tracking it.
 
@@ -96,6 +102,27 @@ fresh-machine seed, so a machine that has never run the tool's own `config set`
 starts from the tool's CLI defaults. Take this option when the file also carries
 a credential, which the repo must never track; otherwise prefer a variable plus
 reverse sync.
+
+`~/.minimax/config.yaml` is tool-owned the same way: MiniMax Code rewrites it
+whenever the model changes, and it holds the gateway key, so no template renders
+it. The one value a deploy can move is `defaultModel`, so that pick
+reverse-syncs into `local.toml`, and the post-deploy refresh falls back to it
+when the chosen model leaves the gateway instead of moving the user to a model
+they never picked.
+
+`~/.minimax/mcp.json` is the exception beside it: MiniMax Code reads it, does
+not rewrite it on every run, so `minimax/mcp.json` renders it. Two things about
+that file are not optional. mcode accepts only the Agent Plugins 1.0 shape, with
+`$schema` and `mcpServers` as the only top-level keys and no per-server
+description. And mcode does not expand `${VAR}` in a header or an environment
+value, as Pi and Droid do: it sends the text literally. A server added from
+mcode's `/mcp` panel writes this file, which makes the next deploy a conflict
+like any other tool-owned template.
+
+`bub/share/mcp.json` reads the same way: bub hands `mcpServers` to fastmcp,
+which takes `url`, `headers` and `transport` as written and expands nothing. So
+both files render the gateway key from `agent.magpie_apikey` instead of leaving
+the reader's environment to fill it in.
 
 ## Deploy conflict
 

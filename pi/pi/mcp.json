@@ -18,6 +18,7 @@
     "cua-driver": {
       "command": "cua-driver",
       "args": ["mcp"],
+      "env": {{command_output 'python3 .dotter/scripts/cua_mcp_env.py'}},
       "description": "Drives native GUI apps: accessibility-tree snapshots, element-token actions, menus and window geometry."
     }{{#if dotter.packages.wsl-guest}},
     "onenote": {

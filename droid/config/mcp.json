@@ -4,7 +4,7 @@
       "args": [
         "mcp"
       ],
-      "command": "{{command_output 'printf %s $HOME'}}/.local/bin/cua-driver",
+      "command": "{{command_output 'printf %s $HOME'}}/.local/opt/cua-driver/packages/releases/0.73.1-x86_64-unknown-linux-gnu/cua-driver",
       "type": "stdio"
     },
     "fast-context": {
@@ -22,7 +22,8 @@
       "type": "stdio"
     },{{#if dotter.packages.wsl-guest}}
     "kaze": {
-      "command": "kaze-mcp"
+      "command": "kaze-mcp",
+      "type": "stdio"
     },{{/if}}
     "magpie": {
       "headers": {
@@ -36,7 +37,8 @@
       "args": [
         "onenote"
       ],
-      "command": "deskhand"
+      "command": "deskhand",
+      "type": "stdio"
     },{{/if}}
     "trello": {
       "type": "http",
