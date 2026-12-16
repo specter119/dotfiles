@@ -273,6 +273,8 @@ depends = ['agent-tunnel']
 [droid.variables.droid]
 trusted_folders = []
 enabled_plugins = []
+dismissed_new_models = []
+mcp_autonomy_overrides = []
 
 [rio.files]
 rio = '~/.config/rio'

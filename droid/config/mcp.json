@@ -1,34 +1,46 @@
 {
   "mcpServers": {
-    "magpie": {
-      "type": "http",
-      "url": "http://127.0.0.1:3425/mcp/magpie/hub",
-      "headers": {
-        "Authorization": "Bearer ${MAGPIE_API_KEY}"
-      },
-      "oauth": false
+    "cua-driver": {
+      "args": [
+        "mcp"
+      ],
+      "command": "{{command_output 'printf %s $HOME'}}/.local/bin/cua-driver",
+      "type": "stdio"
     },
-    "trello": {
-      "type": "http",
-      "url": "https://mcp.trello.com/v1"
-    },{{#if dotter.packages.wsl-guest}}
-    "onenote": {
-      "type": "stdio",
-      "command": "deskhand",
-      "args": ["onenote"]
-    },
-    "kaze": {
-      "type": "stdio",
-      "command": "kaze-mcp"
-    },{{/if}}
     "fast-context": {
-      "type": "stdio",
+      "args": [
+        "x",
+        "fast-context-mcp"
+      ],
       "command": "bun",
-      "args": ["x", "fast-context-mcp"],
       "env": {
         "WINDSURF_API_KEY": "{{replace (command_output "rbw get windsurf-api-key") "\n" ""}}"
       },
-      "tools": ["fast_context_search"]
+      "tools": [
+        "fast_context_search"
+      ],
+      "type": "stdio"
+    },{{#if dotter.packages.wsl-guest}}
+    "kaze": {
+      "command": "kaze-mcp"
+    },{{/if}}
+    "magpie": {
+      "headers": {
+        "Authorization": "Bearer ${MAGPIE_API_KEY}"
+      },
+      "oauth": false,
+      "type": "http",
+      "url": "http://127.0.0.1:3425/mcp/magpie/hub"
+    },{{#if dotter.packages.wsl-guest}}
+    "onenote": {
+      "args": [
+        "onenote"
+      ],
+      "command": "deskhand"
+    },{{/if}}
+    "trello": {
+      "type": "http",
+      "url": "https://mcp.trello.com/v1"
     }
   }
 }

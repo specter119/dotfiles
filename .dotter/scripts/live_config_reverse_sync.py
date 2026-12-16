@@ -252,6 +252,71 @@ def sync_enabled_names(table: tomlkit.items.Table, key: str, value: object) -> b
     return True
 
 
+def normalize_mcp_autonomy_overrides(value: object) -> list[dict[str, object]]:
+    """Normalize mcpAutonomyOverrides to an ordered server/tool level list."""
+    if not isinstance(value, dict):
+        return []
+    result: list[dict[str, object]] = []
+    for server, config in value.items():
+        if not isinstance(server, str) or not server or not isinstance(config, dict):
+            continue
+        tools = config.get('tools')
+        if not isinstance(tools, dict):
+            continue
+        entries = [
+            {'name': tool, 'level': level}
+            for tool, level in tools.items()
+            if isinstance(tool, str) and tool and isinstance(level, str) and level
+        ]
+        if entries:
+            result.append({'name': server, 'tools': entries})
+    return result
+
+
+def normalize_existing_mcp_autonomy_overrides(value: object) -> list[dict[str, object]]:
+    """Normalize the TOML array-of-tables back to the same shape."""
+    if not isinstance(value, list):
+        return []
+    result: list[dict[str, object]] = []
+    for item in value:
+        if not isinstance(item, dict):
+            continue
+        entries: list[dict[str, str]] = []
+        tools = item.get('tools', [])
+        if isinstance(tools, list):
+            for tool in tools:
+                if isinstance(tool, dict):
+                    entries.append({
+                        'name': str(tool.get('name', '')),
+                        'level': str(tool.get('level', '')),
+                    })
+        result.append({'name': str(item.get('name', '')), 'tools': entries})
+    return result
+
+
+def sync_mcp_autonomy_overrides(table: tomlkit.items.Table, key: str, value: object) -> bool:
+    """Sync per-MCP-tool autonomy levels (runtime-written) into local.toml."""
+    live = normalize_mcp_autonomy_overrides(value)
+    existing = normalize_existing_mcp_autonomy_overrides(table.get(key, []))
+    if existing == live:
+        return False
+
+    overrides = tomlkit.aot()
+    for server in live:
+        server_table = tomlkit.table()
+        server_table.add('name', server['name'])
+        tools = tomlkit.aot()
+        for tool in server['tools']:
+            tool_table = tomlkit.table()
+            tool_table.add('name', tool['name'])
+            tool_table.add('level', tool['level'])
+            tools.append(tool_table)
+        server_table.add('tools', tools)
+        overrides.append(server_table)
+    table[key] = overrides
+    return True
+
+
 def normalize_extension_changelog_versions(value: object) -> list[dict[str, str]]:
     """Normalize pi's extensionChangelogVersions map to a sorted list.
 
@@ -565,6 +630,20 @@ def main() -> None:
             'enabled_plugins',
             droid_data.get('enabledPlugins', {}),
         )
+        # Dismissed model banners and per-tool autonomy are written by droid's
+        # UI; an absent key must not wipe the value kept in local.toml.
+        if 'dismissedNewModels' in droid_data:
+            changed |= sync_string_list(
+                droid_table,
+                'dismissed_new_models',
+                droid_data['dismissedNewModels'],
+            )
+        if 'mcpAutonomyOverrides' in droid_data:
+            changed |= sync_mcp_autonomy_overrides(
+                droid_table,
+                'mcp_autonomy_overrides',
+                droid_data['mcpAutonomyOverrides'],
+            )
 
     # magpie: settings the app writes that the template renders
     magpie_data = read_json(MAGPIE_SETTINGS)
