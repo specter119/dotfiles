@@ -1,14 +1,7 @@
 {
   "dependencies": {
-    "lody": "^0.119.0"
+    "lody": "0.123.0"
   },
   "name": "lody-service",
-  "private": true,
-  "trustedDependencies": [
-    "@google/genai",
-    "acp-extension-codex-linux-x64",
-    "better-sqlite3",
-    "node-pty",
-    "protobufjs"
-  ]
+  "private": true
 }

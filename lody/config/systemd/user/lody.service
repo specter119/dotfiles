@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=%h/.local/opt/lody
-ExecStartPre=bun update --latest --production --force lody
+ExecStartPre=bun update --latest --production --force --no-save lody
 ExecStart=bun run lody start
 Restart=always
 RestartSec=5
