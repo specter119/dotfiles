@@ -8,6 +8,12 @@
       }
     },
 {{/if}}
+    "cua-driver": {
+      "command": "cua-driver",
+      "args": [
+        "mcp"
+      ]
+    },
     "fast-context": {
       "command": "bunx",
       "args": [
