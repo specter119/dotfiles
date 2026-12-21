@@ -433,6 +433,9 @@ client_secret = ''
 token = ''
 zotero_remote = ''
 
+[starlight.files]
+starlight = '~/.config/systemd/user'
+
 [feast-backup.files]
 # A directory mapping with an `if` needs an explicit type; template also keeps
 # the unit a real rendered file rather than a symlink.

@@ -1,0 +1,9 @@
+[Unit]
+Description=Starlight HPC Transfer Client Socket (on-demand 127.0.0.1:8099)
+
+[Socket]
+ListenStream=127.0.0.1:8099
+Service=starlight-trans-proxy.service
+
+[Install]
+WantedBy=sockets.target

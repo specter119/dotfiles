@@ -1,0 +1,15 @@
+[Unit]
+Description=Starlight HPC Transfer Client (rootless pasta netns: host 127.0.0.1:18099 -> ns 127.0.0.1:8099)
+After=network-online.target
+StopWhenUnneeded=yes
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/state/starlight-trans
+StateDirectory=starlight-trans
+ExecStart=/usr/bin/pasta -f --config-net --host-lo-to-ns-lo -t 127.0.0.1/18099:8099 -u none -T 53 -U 53 -- %h/.local/bin/starlight-trans
+ExecStartPost=/bin/sh -c 'for i in $(seq 1 60); do curl -sf --max-time 1 http://127.0.0.1:18099/ >/dev/null 2>&1 && exit 0; sleep 0.05; done; exit 1'
+KillMode=control-group
+TimeoutStopSec=10
+Restart=on-failure
+RestartSec=2
