@@ -59,6 +59,29 @@ package = '~/.config/package'
 'package/subdir/file.toml' = '~/.config/package/subdir/file.toml'
 ```
 
+### Systemd user units
+
+A source directory that holds units for `~/.config/systemd/user` has its own
+mapping with `type = 'template'`, even when a package-root mapping already
+covers it:
+
+```toml
+[aria2.files]
+aria2 = '~/.config'
+'aria2/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
+```
+
+`systemctl --user disable` removes every symlink to the unit it disables,
+including the one Dotter deployed, so the next `enable` fails with "Unit does
+not exist". A rendered file survives. The cost is that a unit edit takes effect
+only after `dotter deploy`. A directory with only `<target>.d/` drop-ins needs
+no such mapping.
+
+List the mappings with
+`rg "target = '~/.config/systemd/user'" .dotter/global.toml`.
+
+### Retiring a file
+
 To retire a file, delete its source and run a dry-run deploy. Dotter reports the
 target it would remove; confirm the target is not a live file another tool owns
 before accepting the removal.

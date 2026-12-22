@@ -142,8 +142,12 @@ targets and drop-ins. Do not branch on `dotter.packages.<compositor>` in a unit.
   service. Disable it on one machine with `systemctl --user mask`.
 - A service that must stay opt-in keeps `[Install]` and ships no drop-in; enable
   it per machine with `systemctl --user enable`.
-- A socket-activated service brings its daemon up through `default.target.d/`
-  and its socket through `sockets.target.d/`.
+- A default socket-activated service brings its socket up through
+  `sockets.target.d/`, and its daemon through `default.target.d/` only when the
+  daemon must run before the first connection. An opt-in socket keeps
+  `[Install]` like any opt-in service (`starlight-trans.socket`).
+- Units deploy as rendered files, not symlinks; see
+  [`config.md#systemd-user-units`](config.md#systemd-user-units).
 
 ### Extensions
 

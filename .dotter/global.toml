@@ -30,15 +30,19 @@ sov = '~/.config/sov'
 
 [avizo.files]
 avizo = '~/.config'
+'avizo/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [cliphist.files]
 cliphist = '~/.config'
+'cliphist/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [nm-applet.files]
 nm-applet = '~/.config'
+'nm-applet/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [udiskie.files]
 udiskie = '~/.config'
+'udiskie/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [x11-lowdpi.files]
 'x11-lowdpi/config' = '~/.config'
@@ -46,12 +50,14 @@ udiskie = '~/.config'
 
 [sway.files]
 sway = '~/.config'
+'sway/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [niri.files]
 niri = '~/.config'
 
 [voxtype.files]
 voxtype = '~/.config'
+'voxtype/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 'voxtype/sway' = { target = '~/.config/sway', type = 'symbolic', if = 'dotter.packages.sway' }
 
 [voxtype.variables.voxtype]
@@ -62,6 +68,7 @@ depends = ['voxtype']
 
 [voxtype-wsl-bridge.files]
 'voxtype-wsl-bridge/config' = '~/.config'
+'voxtype-wsl-bridge/config/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 'voxtype-wsl-bridge/windows' = '$WSL_WIN_HOME/AppData/Roaming/voxtype-wsl-bridge'
 
 [voxtype-wsl-bridge.variables.voxtype-wsl-bridge]
@@ -73,6 +80,7 @@ fontconfig = '~/.config/fontconfig'
 
 [fcitx5.files]
 fcitx5 = '~/.config'
+'fcitx5/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 'fcitx5/voxtype' = { target = '~/.config/voxtype', type = 'symbolic', if = 'dotter.packages.voxtype' }
 
 [fcitx5.variables.fcitx5]
@@ -87,6 +95,7 @@ depends = ['fcitx5']
 [wsl-keyring-unlock.files]
 'wsl-keyring-unlock/bin' = '~/.local/bin'
 'wsl-keyring-unlock/config' = '~/.config'
+'wsl-keyring-unlock/config/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [fish.files]
 fish = '~/.config/fish'
@@ -145,6 +154,7 @@ index_url = 'https://mirrors.ustc.edu.cn/pypi/simple'
 
 [aria2.files]
 aria2 = '~/.config'
+'aria2/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [aria2.variables.aria2]
 rpc_secret = ''
@@ -194,6 +204,7 @@ julia = '~/.julia'
 
 ['llama.cpp'.files]
 'llama.cpp/config' = '~/.config'
+'llama.cpp/config/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 'llama.cpp/share' = '~/.local/share/llama-server'
 
 [strata.files]
@@ -207,12 +218,14 @@ stylua = '~/.config/stylua'
 
 [dsh.files]
 dsh = '~/.config'
+'dsh/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [dsh.variables.dsh]
 default_model = ''
 
 [codex.files]
 codex = '~/.config'
+'codex/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 'codex/codex/hooks.json' = { target = '~/.config/codex/hooks.json', type = 'symbolic', if = 'dotter.packages.jj' }
 
 [codex.variables.codex]
@@ -272,7 +285,7 @@ depends = ['agent-tunnel']
 
 [droid.files]
 'droid/config' = '~/.factory'
-'droid/systemd' = '~/.config/systemd/user'
+'droid/systemd' = { target = '~/.config/systemd/user', type = 'template' }
 'droid/bin' = { target = '~/.local/bin', type = 'symbolic', if = 'dotter.packages.wsl-guest' }
 
 [droid.variables.droid]
@@ -315,10 +328,12 @@ qoder = '~/.config'
 
 [vscode.files]
 'vscode/config' = '~/.config'
+'vscode/config/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 'vscode/share' = '~/.local/share'
 
 [nix.files]
 nix = '~/.config'
+'nix/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [atuin.files]
 atuin = '~/.config'
@@ -328,6 +343,7 @@ playwright = '~/.config'
 
 [nowledge-mem.files]
 'nowledge-mem' = '~/.config'
+'nowledge-mem/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [nmem.files]
 nmem = '~/.config'
@@ -355,19 +371,23 @@ LazyVim = '~/.config/nvim'
 
 [marimo.files]
 marimo = '~/.config'
+'marimo/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [lody.files]
 'lody/lib' = '~/.local/opt/lody'
 'lody/config' = '~/.config'
+'lody/config/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [multica.files]
 'multica/config' = '~/.config'
+'multica/config/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [enterprise-proxy.variables.enterprise_proxy]
 url = ''
 
 [raft.files]
 raft = '~/.config'
+'raft/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [raft.variables.raft]
 server_url = ''
@@ -408,6 +428,7 @@ abaqus = '~/.local'
 
 [ansys.files]
 ansys = '~/.config'
+'ansys/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [steam.files]
 steam = '~/.config'
@@ -430,7 +451,7 @@ cliamp = '~/.config/cliamp'
 [rclone.files]
 'rclone/config' = '~/.config/rclone'
 'rclone/bin' = '~/.local/bin'
-'rclone/systemd/user' = '~/.config/systemd/user'
+'rclone/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [rclone.variables.rclone.dropbox]
 client_id = ''
@@ -439,7 +460,7 @@ token = ''
 zotero_remote = ''
 
 [starlight.files]
-starlight = '~/.config/systemd/user'
+starlight = { target = '~/.config/systemd/user', type = 'template' }
 
 [feast-backup.files]
 # A directory mapping with an `if` needs an explicit type; template also keeps
