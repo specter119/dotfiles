@@ -1,7 +1,7 @@
 [Unit]
 Description=Starlight HPC Transfer Client (rootless pasta netns: host 127.0.0.1:18099 -> ns 127.0.0.1:8099)
 After=network-online.target
-StopWhenUnneeded=yes
+Wants=starlight-trans.socket
 
 [Service]
 Type=simple
