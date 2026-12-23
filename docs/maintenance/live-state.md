@@ -131,6 +131,17 @@ which takes `url`, `headers` and `transport` as written and expands nothing. So
 both files render the gateway key from `agent.magpie_apikey` instead of leaving
 the reader's environment to fill it in.
 
+Eta keeps config and data in one dir: `config.json`, `secret.key`,
+`eta.sqlite`, sessions, agents and plugins all live under the same root.
+`eta/config/environment.d/eta.conf` sets `ETA_DATA_DIR` to
+`${XDG_DATA_HOME:-$HOME/.local/share}/eta/data` so that root sits apart from
+the installer-managed binary under `eta/host/`. `config.json` is not templated:
+it carries the provider `apiKey` and eta rewrites it. Moving an existing data
+dir requires rewriting `project.path` rows in `eta.sqlite` (the built-in
+agents' `cwd` under `<data>/agents/<id>`) and `cwd` in `sessions/*/meta.json`
+while the service is stopped; restoring a backup taken before the move brings
+the old paths back.
+
 ## Deploy conflict
 
 A conflict means the live file changed. Extract the value into a variable or
