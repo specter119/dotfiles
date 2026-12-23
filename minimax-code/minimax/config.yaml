@@ -1,7 +1,4 @@
 logLevel: info
-{{#if minimax-code.default_model}}
-defaultModel: {{minimax-code.default_model}}
-{{/if}}
 dataContribution:
   enabled: true
 memory:
@@ -252,3 +249,6 @@ defaultModelThinking:
   effort: high
 defaultModelVariant: thinking
 permissionMode: bypassPermissions
+{{#if minimax-code.default_model}}
+defaultModel: {{minimax-code.default_model}}
+{{/if}}

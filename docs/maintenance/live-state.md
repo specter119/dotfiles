@@ -106,9 +106,10 @@ reverse sync.
 MiniMax Code is the opposite case. mcode reads `MINIMAX_DATA_DIR`, so
 `minimax-code/environment.d/minimax.conf` moves its data dir from `~/.minimax`
 to `~/.config/minimax`, and `minimax-code/minimax/config.yaml` is a template
-there. mcode patches `defaultModel` when the user picks a model, so only
-that value reverse-syncs from `config.yaml` into `local.toml` under
-`variables.minimax-code`. The rest of the template's settings — log level,
+there. mcode patches `defaultModel` when the user picks a model, appending it at
+the end of the file; only that value reverse-syncs from `config.yaml` into
+`local.toml` under `variables.minimax-code`, and the template keeps the key
+last to match that position. The rest of the template's settings — log level,
 data contribution, memory, safety checks, the derived default model window,
 thinking effort and variant, permission mode, and the built-in MiniMax provider
 catalog — are authored statically; a different mcode rewrite surfaces as a
