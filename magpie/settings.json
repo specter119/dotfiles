@@ -32,11 +32,11 @@
     "{{this}}"{{#unless @last}},{{/unless}}{{/each}}
   ]{{/if}},
   "modelOutputs": {
-    "strata/qwen4-35b-a3b-ultra": 16000
+    "basalt/muse-glimmer-1.5": 16000
   },
   "modelCompacts": {
-    "strata/qwen4-35b-a3b-ultra": 272000,
-    "trae-cn/deepseek-v4.1-flash": 100000
+    "trae-cn/deepseek-v4.1-flash": 100000,
+    "basalt/muse-glimmer-1.5": 500000
   }{{#if magpie.model_wires}},
   "modelWires": { {{~#each magpie.model_wires}}
     "{{@key}}": "{{this}}"{{#unless @last}},{{/unless}}{{/each}}
