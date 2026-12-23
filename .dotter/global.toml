@@ -549,6 +549,13 @@ depends = [
 [kaze-mcp.files]
 'kaze-mcp/bin' = { target = '~/.local/bin', type = 'template', if = 'dotter.packages.wsl-guest' }
 
+[eta.files]
+'eta/traefik' = { target = '~/.config/traefik', type = 'template', if = 'homelab.domain' }
+'eta/systemd/user' = { target = '~/.config/systemd/user', type = 'template', if = 'homelab.domain' }
+
+[homelab.variables.homelab]
+domain = ''
+
 [python]
 depends = ['uv']
 
