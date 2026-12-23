@@ -245,10 +245,13 @@ fx = '~/.config'
 [fx.variables.fx]
 model = 'auto/deepseek-v4.1-flash'
 
-[minimax.files]
-# mcode keeps its own state under ~/.minimax; only its MCP catalog is
-# dotfiles-owned, and Dotter links that one file beside mcode's own files.
-minimax = '~/.minimax'
+[minimax-code.files]
+# MINIMAX_DATA_DIR (minimax-code/environment.d/minimax.conf) puts mcode's
+# config.yaml and MCP catalog under ~/.config/minimax; this package renders them.
+"minimax-code" = '~/.config'
+
+[minimax-code.variables.minimax-code]
+default_model = ''
 
 [chatgpt.files]
 chatgpt = '~/.config'
@@ -503,12 +506,12 @@ depends = ['nix', 'git', 'ssh', 'container', 'LazyVim', 'jj']
 depends = [
   'agent-runtime',
   'droid',
-  'pi',
-  'bub',
-  'codex',
-  'fx',
-  'minimax',
   'antigravity',
+  'codex',
+  'minimax-code',
+  'pi',
+  'fx',
+  'bub',
   'multica',
   'chatgpt',
 ]

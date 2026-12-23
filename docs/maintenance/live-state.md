@@ -103,21 +103,28 @@ starts from the tool's CLI defaults. Take this option when the file also carries
 a credential, which the repo must never track; otherwise prefer a variable plus
 reverse sync.
 
-`~/.minimax/config.yaml` is tool-owned the same way: MiniMax Code rewrites it
-whenever the model changes, and it holds the gateway key, so no template renders
-it. The one value a deploy can move is `defaultModel`, so that pick
-reverse-syncs into `local.toml`, and the post-deploy refresh falls back to it
-when the chosen model leaves the gateway instead of moving the user to a model
-they never picked.
+MiniMax Code is the opposite case. mcode reads `MINIMAX_DATA_DIR`, so
+`minimax-code/environment.d/minimax.conf` moves its data dir from `~/.minimax`
+to `~/.config/minimax`, and `minimax-code/minimax/config.yaml` is a template
+there. mcode patches `defaultModel` when the user picks a model, so only
+that value reverse-syncs from `config.yaml` into `local.toml` under
+`variables.minimax-code`. The rest of the template's settings — log level,
+data contribution, memory, safety checks, the derived default model window,
+thinking effort and variant, permission mode, and the built-in MiniMax provider
+catalog — are authored statically; a different mcode rewrite surfaces as a
+deploy conflict. The `custom_provider.magpie` entry is not tracked: it is rendered at deploy time
+from the gateway by `.dotter/scripts/minimax_magpie_catalog.py`, and its
+`apiKey` stays the literal `${MAGPIE_API_KEY}` reference mcode resolves at
+request time, so no gateway key is committed or deployed.
 
-`~/.minimax/mcp.json` is the exception beside it: MiniMax Code reads it, does
-not rewrite it on every run, so `minimax/mcp.json` renders it. Two things about
-that file are not optional. mcode accepts only the Agent Plugins 1.0 shape, with
-`$schema` and `mcpServers` as the only top-level keys and no per-server
-description. And mcode does not expand `${VAR}` in a header or an environment
-value, as Pi and Droid do: it sends the text literally. A server added from
-mcode's `/mcp` panel writes this file, which makes the next deploy a conflict
-like any other tool-owned template.
+`minimax-code/minimax/mcp.json` is the MCP catalog beside it: MiniMax Code
+reads it and does not rewrite it on every run, so it renders as a template. Two
+things about that file are not optional. mcode accepts only the Agent Plugins
+1.0 shape, with `$schema` and `mcpServers` as the only top-level keys and no
+per-server description. And mcode expands `${VAR}` only in its provider
+`apiKey` fields, not in an MCP header or environment value, as Pi and Droid do:
+it sends that text literally. A server added from mcode's `/mcp` panel writes
+this file, which makes the next deploy a conflict like any other template.
 
 `bub/share/mcp.json` reads the same way: bub hands `mcpServers` to fastmcp,
 which takes `url`, `headers` and `transport` as written and expands nothing. So

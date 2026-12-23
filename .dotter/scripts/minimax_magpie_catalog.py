@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Write magpie's provider entry into MiniMax Code's config.yaml.
+"""Print magpie's provider block for MiniMax Code's config.yaml template.
 
-MiniMax Code (mcode) keeps its models in a YAML file rather than a catalog
-file, so there is nothing to overwrite like Codex's magpie-models.json or
-Pi's models.json: the entry has to be spliced into a file mcode writes
-itself. Magpie's own agent wiring writes the same entry
-(custom_provider.magpie, yetone/magpie internal/agent/minimax.go), and the
-shape comes from it:
+MiniMax Code (mcode) keeps its models in config.yaml, so the custom provider
+entry is rendered by the template through command_output instead of being
+spliced into the deployed file after Dotter has already written it. Magpie's
+own agent wiring writes the same entry (custom_provider.magpie, yetone/magpie
+internal/agent/minimax.go), and the shape comes from it:
 
 - api anthropic-messages at the gateway root: MiniMax Code's own API is
   Anthropic messages, and the gateway serves them.
@@ -19,28 +18,35 @@ shape comes from it:
   block as the model's own text unless the model allows it.
 - headers User-Agent minimax-code, which is what MiniMax Code sends as a
   custom provider of its own.
+- apiKey: the literal ${MAGPIE_API_KEY} reference mcode expands at request
+  time. The deployed file keeps that reference, not the gateway key.
 
-Everything outside that entry stays byte for byte: mcode rewrites the file
-for its own commands, and a defaultModel that names one of its own
-providers is left alone. The entry is rebuilt only when it would change, so
-a second run in a row writes nothing.
+A gateway that cannot be reached keeps the previous entry from the deployed
+config.yaml (or the legacy ~/.minimax file) so deploying offline does not drop
+the catalog. No trailing newline: the output is pasted into the template.
 """
 
 import json
 import os
 import re
 import sys
-import tomllib
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 DEFAULT_BASE = 'http://127.0.0.1:3425/v1'
-PROVIDER = 'custom_provider:magpie/'
 SETTINGS = Path(os.environ.get('FX_HOME') or Path.home() / '.config/fx') / 'settings.json'
 ENV_FRAGMENT = Path.home() / '.config/environment.d/magpie.conf'
-LOCAL_TOML = Path(__file__).resolve().parents[2] / '.dotter/local.toml'
-FALLBACK_MODEL = 'auto/deepseek-v4.1-flash'
+LEGACY_CONFIG = Path.home() / '.minimax' / 'config.yaml'
+API_KEY_REF = "      apiKey: '${MAGPIE_API_KEY}'"
+
+
+def data_dir() -> Path:
+    override = os.environ.get('MINIMAX_DATA_DIR', '').strip()
+    if override:
+        return Path(override)
+    xdg = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config')
+    return xdg / 'minimax'
 
 
 def gateway_base() -> str:
@@ -145,7 +151,7 @@ def provider_block(models: list) -> list:
         '    enabled: true',
         '    api: anthropic-messages',
         '    options:',
-        f'      apiKey: {scalar(api_key())}',
+        API_KEY_REF,
         f'      baseURL: {scalar(base)}',
         '      authMode: api-key',
         '      headers:',
@@ -162,126 +168,62 @@ def leading(line: str) -> int:
     return len(line) - len(line.lstrip(' '))
 
 
-def splice(lines: list, block: list) -> list:
-    """Put block in as the custom_provider.magpie mapping, keeping the rest."""
-    top = None
-    for i, line in enumerate(lines):
-        if re.fullmatch(r'custom_provider:\s*', line):
-            top = i
-            break
+def previous_block(path: Path) -> list:
+    """Lift the deployed custom_provider.magpie mapping, with env-key reference."""
+    try:
+        lines = path.read_text(encoding='utf-8').splitlines()
+    except OSError:
+        return []
+    top = next((i for i, line in enumerate(lines) if re.fullmatch(r'custom_provider:\s*', line)), None)
     if top is None:
-        while lines and not lines[-1].strip():
-            lines.pop()
-        return lines + ['custom_provider:'] + block
-
+        return []
     end = len(lines)
     for i in range(top + 1, len(lines)):
         line = lines[i]
         if line.strip() and leading(line) == 0 and not line.lstrip().startswith('#'):
             end = i
             break
-
-    entry = None
-    for i in range(top + 1, end):
-        if re.fullmatch(r'  magpie:\s*', lines[i]):
-            entry = i
-            break
-
+    entry = next((i for i in range(top + 1, end) if re.fullmatch(r'  magpie:\s*', lines[i])), None)
     if entry is None:
-        return lines[:end] + block + lines[end:]
-
+        return []
     stop = entry + 1
     last = entry
     while stop < end and (not lines[stop].strip() or leading(lines[stop]) > 2):
         if lines[stop].strip():
             last = stop
         stop += 1
-    return lines[:entry] + block + lines[last + 1 :]
+    block = lines[entry : last + 1]
+    for i, line in enumerate(block):
+        if re.match(r'\s*apiKey:\s*', line):
+            indent = ' ' * leading(line)
+            block[i] = indent + "apiKey: '${MAGPIE_API_KEY}'"
+    return block
 
 
-def recorded_default() -> str:
-    """The magpie model the reverse sync recorded from mcode's own picker."""
-    try:
-        data = tomllib.loads(LOCAL_TOML.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return ''
-    value = ((data.get('variables') or {}).get('minimax') or {}).get('default_model')
-    return value if isinstance(value, str) else ''
-
-
-def drop_model_state(lines: list) -> list:
-    """Drop the keys mcode derives for the previous defaultModel.
-
-    mcode writes defaultModelContextWindow, defaultModelThinking and
-    defaultModelVariant next to the model it starts on. A defaultModel this
-    script moved must not keep the old model's variant: mcode re-derives all
-    three from the model's own entry.
-    """
-    kept = []
-    skip = 0
-    for line in lines:
-        if re.match(r'(?:defaultModelContextWindow|defaultModelThinking|defaultModelVariant):', line):
-            skip = leading(line) + 1
-            continue
-        if skip and (not line.strip() or leading(line) >= skip):
-            continue
-        skip = 0
-        kept.append(line)
-    return kept
-
-
-def set_default(lines: list, models: list) -> list:
-    keys = [flat(model['id']) for model in models]
-    for i, line in enumerate(lines):
-        match = re.fullmatch(r'defaultModel:\s*(.*)', line)
-        if not match:
-            continue
-        current = match.group(1).strip().strip('"').strip("'")
-        if not current.startswith(PROVIDER):
-            return lines  # one of MiniMax's own: the user's choice stays
-        ref = current[len(PROVIDER) :]
-        flat_ref = flat(ref)
-        if flat_ref in keys:
-            chosen = flat_ref
-        else:
-            # The model left the gateway. Go back to the one the picker saved,
-            # not to a default the user never chose.
-            recorded = flat(recorded_default()).removeprefix(PROVIDER)
-            if recorded in keys:
-                chosen = recorded
-            elif flat(FALLBACK_MODEL) in keys:
-                chosen = flat(FALLBACK_MODEL)
-            else:
-                chosen = keys[0]
-        if chosen != ref:
-            lines[i] = f'defaultModel: {PROVIDER}{chosen}'
-            lines = drop_model_state(lines)
-        return lines
-    return lines
+def fallback_block() -> list:
+    for path in (data_dir() / 'config.yaml', LEGACY_CONFIG):
+        block = previous_block(path)
+        if block:
+            return block
+    return []
 
 
 def main() -> None:
-    arg = sys.argv[1] if len(sys.argv) > 1 else ''
-    path = Path(arg) if arg else Path(os.environ.get('MINIMAX_DATA_DIR') or Path.home() / '.minimax') / 'config.yaml'
-    if not path.is_file():
-        return
     try:
         models = fetch_catalog()
     except (RuntimeError, OSError, ValueError, urllib.error.URLError) as error:
-        print(f'[WARN] minimax catalog refresh failed: {error}', file=sys.stderr)
-        raise SystemExit(1)
-
-    text = path.read_text(encoding='utf-8')
-    lines = set_default(splice(text.splitlines(), provider_block(models)), models)
-    while lines and not lines[-1].strip():
-        lines.pop()
-    rebuilt = '\n'.join(lines) + '\n'
-    if rebuilt == text:
-        return
-    tmp = path.with_name(path.name + '.tmp')
-    tmp.write_text(rebuilt, encoding='utf-8')
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, path)
+        block = fallback_block()
+        print(
+            f'[WARN] minimax catalog refresh failed ({error}); '
+            + ('keeping the previous custom_provider.magpie entry' if block else 'rendering an empty provider entry'),
+            file=sys.stderr,
+        )
+        if not block:
+            block = ['  {}']
+    else:
+        block = provider_block(models)
+    # No trailing newline: the template places the next key after this output.
+    sys.stdout.write('\n'.join(block))
 
 
 if __name__ == '__main__':

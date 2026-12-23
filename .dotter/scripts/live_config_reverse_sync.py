@@ -37,7 +37,7 @@ GLAB_CONFIG = XDG_CONFIG_HOME / 'glab-cli' / 'config.yml'
 SCOOP_CONFIG = XDG_CONFIG_HOME / 'scoop' / 'config.json'
 MAGPIE_SETTINGS = XDG_CONFIG_HOME / 'magpie' / 'settings.json'
 FX_SETTINGS = agent_path('FX_HOME', XDG_CONFIG_HOME / 'fx', 'settings.json')
-MINIMAX_CONFIG = agent_path('MINIMAX_DATA_DIR', Path.home() / '.minimax', 'config.yaml')
+MINIMAX_CONFIG = agent_path('MINIMAX_DATA_DIR', XDG_CONFIG_HOME / 'minimax', 'config.yaml')
 RCLONE_CONFIG = XDG_CONFIG_HOME / 'rclone' / 'rclone.conf'
 
 
@@ -595,10 +595,10 @@ def sync_glab_config(doc: tomlkit.TOMLDocument) -> bool:
 def sync_minimax_config(doc: tomlkit.TOMLDocument) -> bool:
     """Reverse-sync the model mcode's own picker saved.
 
-    config.yaml is mcode's file, not a template: nothing renders it, and the
-    post-deploy refresh rebuilds the magpie entry around the model the user
-    picked. Recording that pick keeps the deliberate choice out of the refresh
-    and in local.toml, where a vanished model can fall back to it.
+    config.yaml is a Dotter template in minimax-code/minimax/config.yaml; the
+    other settings stay static there. mcode rewrites defaultModel when the
+    user picks a model, so that one value is recorded in local.toml to keep
+    the pick across machines and plan the template render around it.
     """
     if not _is_live_file(MINIMAX_CONFIG):
         return False
@@ -612,7 +612,7 @@ def sync_minimax_config(doc: tomlkit.TOMLDocument) -> bool:
     value = match.group(1).strip()
     if len(value) >= 2 and value[0] == value[-1] and value[0] in '"\'':
         value = value[1:-1]
-    minimax_table = ensure_table(doc, 'variables', 'minimax')
+    minimax_table = ensure_table(doc, 'variables', 'minimax-code')
     return sync_string(minimax_table, 'default_model', value)
 
 

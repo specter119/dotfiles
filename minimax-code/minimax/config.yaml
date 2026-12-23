@@ -1,0 +1,254 @@
+logLevel: info
+{{#if minimax-code.default_model}}
+defaultModel: {{minimax-code.default_model}}
+{{/if}}
+dataContribution:
+  enabled: true
+memory:
+  enabled: false
+  v2_enabled: true
+  v2:
+    writeEnabled: false
+    recallEnabled: false
+skipWindowsHardSafetyChecks: false
+skipParentDeathGuard: false
+provider:
+  minimax:
+    name: MiniMax
+    npm: "@ai-sdk/anthropic"
+    models:
+      DeepSeek-Flash:
+        name: DeepSeek-Flash-1214
+        attachment: true
+        reasoning: true
+        temperature: true
+        tool_call: true
+        limit:
+          context: 400000
+          output: 128000
+        modalities:
+          input:
+            - text
+            - image
+          output:
+            - text
+        options:
+          reasoningSummary: auto
+        variants:
+          none-thinking:
+            thinking:
+              type: disabled
+          thinking:
+            thinking:
+              type: adaptive
+        thinking_config:
+          mode: forced_on
+        capabilities:
+          files_api_upload_endpoint: /v1/files/upload
+          max_attachments_count: 4
+          max_image_bytes_inline: 10485760
+          max_request_body_bytes: 67108864
+          max_video_bytes_inline: 52428800
+          support_files_api: true
+        contextWindowOptions:
+          - 400000
+          - 1000000
+        contextWindowOptionHints:
+          "1000000": higher_usage
+        contextWindowOptionBadges:
+          "1000000":
+            label:
+              en: Higher usage
+              zh-Hans: 用量较高
+            style: filled
+        thinking:
+          effortOptions:
+            - low
+            - medium
+            - high
+            - xhigh
+            - max
+            - default
+          defaultEffort: default
+      MiniMax-M3:
+        name: M3
+        attachment: true
+        reasoning: true
+        temperature: true
+        tool_call: true
+        limit:
+          context: 512000
+          output: 128000
+        modalities:
+          input:
+            - text
+            - image
+            - video
+          output:
+            - text
+        options:
+          reasoningSummary: auto
+        variants:
+          none-thinking:
+            thinking:
+              type: disabled
+          thinking:
+            thinking:
+              type: adaptive
+        thinking_config:
+          mode: switchable
+          default_value: "true"
+        capabilities:
+          files_api_upload_endpoint: /v1/files/upload
+          max_attachments_count: 9
+          max_image_bytes_inline: 10485760
+          max_request_body_bytes: 67108864
+          max_video_bytes_inline: 52428800
+          support_files_api: true
+        contextWindowOptions:
+          - 512000
+          - 1000000
+        contextWindowOptionHints:
+          "1000000": higher_usage
+        contextWindowOptionBadges:
+          "1000000":
+            label:
+              en: Higher usage
+              zh-Hans: 用量较高
+            style: filled
+      MiniMax-M3.1-Flash:
+        name: M3.1-Flash
+        attachment: true
+        reasoning: true
+        temperature: true
+        tool_call: true
+        limit:
+          context: 512000
+          output: 128000
+        modalities:
+          input:
+            - text
+            - image
+            - video
+          output:
+            - text
+        options:
+          reasoningSummary: auto
+        variants:
+          none-thinking:
+            thinking:
+              type: disabled
+          thinking:
+            thinking:
+              type: adaptive
+        thinking_config:
+          mode: forced_on
+        capabilities:
+          files_api_upload_endpoint: /v1/files/upload
+          max_attachments_count: 4
+          max_image_bytes_inline: 10485760
+          max_request_body_bytes: 67108864
+          max_video_bytes_inline: 52428800
+          support_files_api: true
+        contextWindowOptions:
+          - 512000
+          - 1000000
+        contextWindowOptionHints:
+          "1000000": higher_usage
+        contextWindowOptionBadges:
+          "1000000":
+            label:
+              en: Higher usage
+              zh-Hans: 用量较高
+            style: filled
+        thinking:
+          effortOptions:
+            - default
+            - low
+            - medium
+            - high
+            - xhigh
+            - max
+          defaultEffort: default
+      MiniMax-M4:
+        name: M4
+        attachment: true
+        reasoning: true
+        temperature: true
+        tool_call: true
+        limit:
+          context: 400000
+          output: 128000
+        modalities:
+          input:
+            - text
+            - image
+            - video
+          output:
+            - text
+        options:
+          reasoningSummary: auto
+        variants:
+          none-thinking:
+            thinking:
+              type: disabled
+          thinking:
+            thinking:
+              type: adaptive
+        thinking_config:
+          mode: forced_on
+        capabilities:
+          files_api_upload_endpoint: /v1/files/upload
+          max_attachments_count: 4
+          max_image_bytes_inline: 10485760
+          max_request_body_bytes: 67108864
+          max_video_bytes_inline: 52428800
+          support_files_api: true
+        contextWindowOptions:
+          - 400000
+          - 1000000
+        contextWindowOptionHints:
+          "1000000": higher_usage
+        contextWindowOptionBadges:
+          "400000":
+            label:
+              en: Recommended
+              zh-Hans: 推荐
+            style: outline
+            link: https://code.minimax.cn/docs/code/get-started/context-and-compaction
+            tooltip:
+              en: Uses less quota in daily tasks
+              zh-Hans: 日常使用更省额度
+          "1000000":
+            label:
+              en: Higher usage
+              zh-Hans: 用量较高
+            style: filled
+        thinking:
+          effortOptions:
+            - low
+            - medium
+            - high
+            - xhigh
+            - max
+            - default
+          defaultEffort: default
+    model_order:
+      - MiniMax-M4
+      - DeepSeek-Flash
+      - MiniMax-M3.1-Flash
+      - MiniMax-M3
+    whitelist:
+      - MiniMax-M4
+      - MiniMax-M3
+      - MiniMax-M3.1-Flash
+    options:
+      apiKey: sk-xxx
+      baseURL: https://agent.minimaxi.com/mavis/api/v1/llm/v1
+custom_provider:
+{{command_output "python3 .dotter/scripts/minimax_magpie_catalog.py"}}
+defaultModelContextWindow: 1048576
+defaultModelThinking:
+  effort: high
+defaultModelVariant: thinking
+permissionMode: bypassPermissions
