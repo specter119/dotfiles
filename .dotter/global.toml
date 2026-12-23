@@ -553,7 +553,9 @@ depends = [
 # ETA_DATA_DIR (eta/config/environment.d/eta.conf) puts eta-host's single
 # config+data dir under ~/.local/share/eta/data, apart from the
 # installer-managed eta/host/; the homelab subtree is opt-in via homelab.domain.
+# The installer also writes io.eta.host.service; this package owns it instead.
 'eta/config' = '~/.config'
+'eta/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 'eta/homelab/traefik' = { target = '~/.config/traefik', type = 'template', if = 'homelab.domain' }
 'eta/homelab/systemd/user' = { target = '~/.config/systemd/user', type = 'template', if = 'homelab.domain' }
 
