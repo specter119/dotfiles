@@ -1,5 +1,5 @@
 [Unit]
-Description=Starlight HPC Transfer Client Socket Proxy (127.0.0.1:8099 -> 127.0.0.1:18099)
+Description=Starlight HPC Transfer Client HTTP Compatibility Proxy (127.0.0.1:8099 -> 127.0.0.1:18099)
 BindsTo=starlight-trans.service
 After=starlight-trans.service
 Requires=starlight-trans.socket
@@ -7,5 +7,5 @@ After=starlight-trans.socket
 
 [Service]
 Type=notify
-ExecStart=/usr/lib/systemd/systemd-socket-proxyd 127.0.0.1:18099
+ExecStart=%h/.local/bin/starlight-trans-proxy 127.0.0.1:18099
 PrivateTmp=yes

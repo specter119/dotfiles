@@ -463,7 +463,8 @@ token = ''
 zotero_remote = ''
 
 [starlight.files]
-starlight = { target = '~/.config/systemd/user', type = 'template' }
+'starlight/bin' = '~/.local/bin'
+'starlight/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
 [feast-backup.files]
 # A directory mapping with an `if` needs an explicit type; template also keeps
