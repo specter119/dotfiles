@@ -106,6 +106,7 @@ rules:
   {{#each mihomo.direct_suffixes}}
   - DOMAIN-SUFFIX,{{this}},直连,no-resolve
   {{/each}}
+  - DOMAIN-SUFFIX,lody.ai,直连,no-resolve
   - DOMAIN-SUFFIX,tailscale.com,直连,no-resolve
   - DOMAIN-SUFFIX,tailscale.io,直连,no-resolve
   - RULE-SET,openai_domain,GenAI Oversea
