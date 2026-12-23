@@ -110,6 +110,9 @@ Keep these user-maintained, not reverse-synced: `agent.magpie_apikey`,
 `aria2.rpc_secret`, `container.enterprise_mirrors`, `fcitx5.theme`,
 `codex.model_provider`.
 
+`container.enterprise_mirrors` maps a registry prefix to an ordered list of
+mirror hosts; the template renders one `[[registry.mirror]]` per host.
+
 Package-local variable contracts may live in the package README when the README
 is not deployed (subdirectory-only mappings). The rclone Dropbox credentials are
 an example:
