@@ -1,10 +1,11 @@
 {
   "mcpServers": {
-    "cua-driver": {
+    "auv": {
       "args": [
-        "mcp"
+        "mcp",
+        "serve"
       ],
-      "command": "{{command_output 'printf %s $HOME'}}/.local/opt/cua-driver/packages/releases/0.73.1-x86_64-unknown-linux-gnu/cua-driver",
+      "command": "{{command_output 'printf %s $HOME'}}/.local/bin/auv",
       "type": "stdio"
     },
     "fast-context": {

@@ -93,9 +93,9 @@ WINDSURF_API_KEY = "{{replace (command_output 'rbw get windsurf-api-key') '\n' '
 [mcp_servers.fast-context.tools.fast_context_search]
 approval_mode = "approve"
 
-[mcp_servers.cua-driver]
-command = "cua-driver"
-args = ["mcp"]
+[mcp_servers.auv]
+command = "auv"
+args = ["mcp", "serve"]
 
 [hooks]
 

@@ -35,7 +35,6 @@
     "basalt/muse-glimmer-1.5": 16000
   },
   "modelCompacts": {
-    "trae-cn/deepseek-v4.1-flash": 100000,
     "basalt/muse-glimmer-1.5": 500000
   }{{#if magpie.model_wires}},
   "modelWires": { {{~#each magpie.model_wires}}

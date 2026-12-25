@@ -1,11 +1,12 @@
 {
   "mcpServers": {
-    "cua-driver": {
+    "auv": {
       "command": [
-        "cua-driver",
-        "mcp"
+        "auv",
+        "mcp",
+        "serve"
       ],
-      "env": {{command_output 'python3 .dotter/scripts/cua_mcp_env.py'}}
+      "env": {{command_output 'python3 .dotter/scripts/desktop_mcp_env.py'}}
     },
     "fast-context": {
       "command": [

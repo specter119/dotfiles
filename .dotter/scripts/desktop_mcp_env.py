@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Print the environment a cua-driver MCP server needs, as a JSON object.
+"""Print the environment a desktop MCP server needs, as a JSON object.
 
 A stdio MCP client passes only HOME, LOGNAME, PATH, SHELL, TERM and USER, so
-cua-driver would see no display. Unset variables are left out.
+a desktop driver would see no display. Unset variables are left out.
 """
 
 import json

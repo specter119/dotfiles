@@ -1,13 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "cua-driver": {
+    "auv": {
       "type": "stdio",
-      "command": "cua-driver",
+      "command": "auv",
       "args": [
-        "mcp"
+        "mcp",
+        "serve"
       ],
-      "env": {{command_output 'python3 .dotter/scripts/cua_mcp_env.py'}}
+      "env": {{command_output 'python3 .dotter/scripts/desktop_mcp_env.py'}}
     },
     "fast-context": {
       "type": "stdio",

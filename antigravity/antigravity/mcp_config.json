@@ -8,10 +8,11 @@
       }
     },
 {{/if}}
-    "cua-driver": {
-      "command": "cua-driver",
+    "auv": {
+      "command": "auv",
       "args": [
-        "mcp"
+        "mcp",
+        "serve"
       ]
     },
     "fast-context": {

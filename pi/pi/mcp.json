@@ -15,11 +15,11 @@
       },
       "description": "Semantic code search across the current repository."
     },
-    "cua-driver": {
-      "command": "cua-driver",
-      "args": ["mcp"],
-      "env": {{command_output 'python3 .dotter/scripts/cua_mcp_env.py'}},
-      "description": "Drives native GUI apps: accessibility-tree snapshots, element-token actions, menus and window geometry."
+    "auv": {
+      "command": "auv",
+      "args": ["mcp", "serve"],
+      "env": {{command_output 'python3 .dotter/scripts/desktop_mcp_env.py'}},
+      "description": "Drives native desktop GUI apps: display and window inspection, screenshots, input and accessibility operations."
     }{{#if dotter.packages.wsl-guest}},
     "onenote": {
       "command": "deskhand",

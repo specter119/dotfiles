@@ -535,7 +535,6 @@ depends = ['playwright', 'kaze-mcp']
 [agent-runtime]
 depends = [
   'browser-use',
-  'cua',
   'skm',
   'zellij',
   'nmem',
