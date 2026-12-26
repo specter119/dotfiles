@@ -52,6 +52,10 @@ udiskie = '~/.config'
 sway = '~/.config'
 'sway/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
 
+[xdg-desktop-portal-gpui.files]
+'xdg-desktop-portal-gpui/systemd/user' = { target = '~/.config/systemd/user', type = 'template' }
+'xdg-desktop-portal-gpui/sway' = { target = '~/.config', type = 'symbolic', if = 'dotter.packages.sway' }
+
 [niri.files]
 niri = '~/.config'
 
@@ -487,6 +491,7 @@ cli = '~/.config'
 depends = [
   'sway',
   'niri',
+  'xdg-desktop-portal-gpui',
   'mako',
   'waybar',
   'avizo',
