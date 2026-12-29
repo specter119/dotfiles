@@ -455,6 +455,10 @@ pdf2zh = '~/.config/pdf2zh'
 [cliamp.files]
 cliamp = '~/.config/cliamp'
 
+[mygo-music.files]
+# The gstreamer plugin path only resolves when the nix profile provides the libs.
+mygo-music = { target = '~/.config', type = 'symbolic', if = 'dotter.packages.nix' }
+
 [rclone.files]
 'rclone/config' = '~/.config/rclone'
 'rclone/bin' = '~/.local/bin'
@@ -578,7 +582,7 @@ depends = ['stylua']
 depends = ['steam']
 
 [media]
-depends = ['yt-dlp', 'cliamp']
+depends = ['yt-dlp', 'mygo-music']
 
 [cae]
 depends = ['abaqus', 'ansys']
