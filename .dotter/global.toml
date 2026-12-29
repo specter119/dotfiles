@@ -456,8 +456,7 @@ pdf2zh = '~/.config/pdf2zh'
 cliamp = '~/.config/cliamp'
 
 [mygo-music.files]
-# The gstreamer plugin path only resolves when the nix profile provides the libs.
-mygo-music = { target = '~/.config', type = 'symbolic', if = 'dotter.packages.nix' }
+mygo-music = '~/.config'
 
 [rclone.files]
 'rclone/config' = '~/.config/rclone'
