@@ -6,6 +6,12 @@ Wants=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=%h/.local/opt/lody
+{{#if dotter.packages.enterprise-artifact}}
+{{else}}
+# npmmirror lacks many provider platform packages (e.g. @factory/cli-linux-x64),
+# and npm silently skips them as failed optional dependencies.
+Environment=npm_config_registry=https://registry.npmjs.org
+{{/if}}
 ExecStartPre=bun update --latest --production --force --no-save lody
 ExecStart=bun run lody start
 Restart=always
