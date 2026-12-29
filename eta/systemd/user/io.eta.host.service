@@ -4,7 +4,7 @@ After=network-online.target
 
 [Service]
 Type=simple
-ExecStart=%h/.local/share/eta/host/eta-host
+ExecStart={{env_var "HOME"}}/.local/share/eta/host/eta-host
 Restart=on-failure
 RestartSec=10
 UMask=0077
