@@ -1,5 +1,5 @@
 {
-  "compactionModel": "deepseek-v4.1-flash-1017",
+  "compactionModel": "deepseek-v4.1-flash-1214",
   "compactionTokenLimit": 250000,
   "compactionTokenLimitPerModel": {},
   "dismissedNewModels": [
@@ -32,18 +32,18 @@
   "missionModelSettings": {
     "skipScrutiny": true,
     "skipUserTesting": false,
-    "validationWorkerModel": "deepseek-v4.1-flash-1017",
+    "validationWorkerModel": "deepseek-v4.1-flash-1214",
     "validationWorkerReasoningEffort": "high",
-    "workerModel": "deepseek-v4.1-flash-1017",
+    "workerModel": "deepseek-v4.1-flash-1214",
     "workerReasoningEffort": "max"
   },
   "missionOrchestratorModel": "claude-opus-5-6",
   "missionOrchestratorReasoningEffort": "medium",
   "modelFavorites": [
-    "deepseek-v4.1-flash-1017",
-    "kimi-k3.1-pro",
     "gemini-helium",
-    "gpt-6.3-astra"
+    "gpt-6.3-astra",
+    "glm-5.3-flash",
+    "deepseek-v4.1-flash-1214"
   ],
   "nerdFont": true,
   "reauthBannerShownTui": true,
@@ -60,9 +60,9 @@
   "subagentModelSettings": {
     "heavyModel": "kimi-k3.1-pro",
     "heavyReasoningEffort": "high",
-    "lightModel": "deepseek-v4.1-flash-1017",
+    "lightModel": "deepseek-v4.1-flash-1214",
     "lightReasoningEffort": "high",
-    "mediumModel": "deepseek-v4.1-flash-1017",
+    "mediumModel": "deepseek-v4.1-flash-1214",
     "mediumReasoningEffort": "max"
   },
   "trustedFolders": {
@@ -72,5 +72,5 @@
     }{{#unless @last}},{{/unless}}
 {{/each}}
   },
-  "droidCoreModel": "deepseek-v4.1-flash-1017"
+  "droidCoreModel": "deepseek-v4.1-flash-1214"
 }

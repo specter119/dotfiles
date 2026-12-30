@@ -3,7 +3,7 @@ name: librarian
 description: >-
   External documentation lookup and library research. Use for querying API docs,
   third-party library usage, and OSS examples.
-model: deepseek-v4.1-flash-1017
+model: mistral-5-nano
 reasoningEffort: low
 tools: [Read, WebSearch, FetchUrl]
 mcpServers: [magpie]
