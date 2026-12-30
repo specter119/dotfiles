@@ -115,6 +115,7 @@ rules:
   - RULE-SET,steam_domain,Steam
   - RULE-SET,cn_domain,直连
   - DOMAIN-SUFFIX,pandora.com,美国
+  - DOMAIN-SUFFIX,wolfram.com,美国
   - RULE-SET,geolocation-!cn,默认
   - RULE-SET,cn_ip,直连
   - MATCH,默认
